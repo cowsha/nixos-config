@@ -4,6 +4,7 @@ let
   username = "cowsha";
 in
 {
+  _module.args.username = username; # Это прокинет имя в другие файлы
   # 1. Загрузчик и ядро
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "max";

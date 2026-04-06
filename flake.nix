@@ -6,16 +6,13 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
-# Сборка для виртуалки: sudo nixos-rebuild switch --flake .#vm
-  outputs = { self, nixpkgs, disko, home-manager, ... }: 
-    let
-      username = "cowsha";
-      system = "x86_64-linux";
-    in {
+
+  outputs = { self, nixpkgs, disko, home-manager, ... }: {
     nixosConfigurations = {
+      
+      # Сборка для виртуалки: sudo nixos-rebuild switch --flake .#vm
       vm = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit username; };
+        system = "x86_64-linux";
         modules = [
           disko.nixosModules.disko
           ./disko-vm.nix
@@ -24,14 +21,16 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.users.${username} = import ./home.nix;
+            home-manager.users = { config, ... }: {
+              ${config._module.args.username} = import ./home.nix;
+            };
           }
         ];
       };
-# Сборка для ноута: sudo nixos-rebuild switch --flake .#thinkpad
+
+      # Сборка для ноута: sudo nixos-rebuild switch --flake .#thinkpad
       thinkpad = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit username; };
+        system = "x86_64-linux";
         modules = [
           disko.nixosModules.disko
           ./disko-thinkpad.nix
@@ -41,10 +40,13 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.users.${username} = import ./home.nix;
+            home-manager.users = { config, ... }: {
+              ${config._module.args.username} = import ./home.nix;
+            };
           }
         ];
       };
+
     };
   };
 }
