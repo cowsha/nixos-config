@@ -44,11 +44,12 @@ in
   # 5. Пакеты (Общие для всех машин)
   environment.systemPackages = with pkgs; [
     # Интерфейс и оболочка
-    ironbar       # Панель
-    swaylock	  # Экран блокировки
-    mako          # Уведомления
-    fuzzel        # Лаунчер
-    swaybg        # Обои
+    ironbar         # Панель
+    swaylock        # Экран блокировки
+    greetd.tuigreet # Экран приветствия
+    mako            # Уведомления
+    fuzzel          # Лаунчер
+    swaybg          # Обои
 
     # Терминалы и редакторы
     kitty
@@ -73,6 +74,7 @@ in
     git
     pavucontrol   # Микшер
     cava          # Визуализатор
+
   ];
 
   # 6. Настройки Nix и оптимизация системы
@@ -103,4 +105,19 @@ in
   # 8. Системные сервисы
   services.dbus.enable = true;
   services.btrfs.autoScrub.enable = true;
+
+  # 9. GREETD (Автозапуск Niri через TUI)
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${pkgs.greetd.tuigreet}/bin/tuigreet --time --remember --cmd niri";
+        user = "greeter";
+      };
+    };
+  };
+
+  # Разрешения для работы сессий и локскрина
+  security.polkit.enable = true;
+  security.pam.services.swaylock = {};
 }
