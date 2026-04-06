@@ -21,6 +21,10 @@
           ({ config, ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            # Передаем username внутрь home.nix
+            home-manager.extraSpecialArgs = { 
+              username = config._module.args.username; 
+            };
             home-manager.users.${config._module.args.username} = import ./home.nix;
           })
         ];
@@ -38,6 +42,10 @@
           ({ config, ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            # Передаем username внутрь home.nix
+            home-manager.extraSpecialArgs = { 
+              username = config._module.args.username; 
+            };
             home-manager.users.${config._module.args.username} = import ./home.nix;
           })
         ];
