@@ -45,6 +45,7 @@ in
   environment.systemPackages = with pkgs; [
     # Интерфейс и оболочка
     ironbar       # Панель
+    swaylock	  # Экран блокировки
     mako          # Уведомления
     fuzzel        # Лаунчер
     swaybg        # Обои
