@@ -21,9 +21,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.users = { config, ... }: {
-              ${config._module.args.username} = import ./home.nix;
-            };
+            home-manager.users.${config._module.args.username} = import ./home.nix;
           }
         ];
       };
@@ -40,9 +38,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.users = { config, ... }: {
-              ${config._module.args.username} = import ./home.nix;
-            };
+            home-manager.users.${config._module.args.username} = import ./home.nix;
           }
         ];
       };
