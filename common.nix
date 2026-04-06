@@ -44,12 +44,12 @@ in
   # 5. Пакеты (Общие для всех машин)
   environment.systemPackages = with pkgs; [
     # Интерфейс и оболочка
-    ironbar        # Панель
-    swaylock       # Экран блокировки
-    tuigreet       # Экран приветствия
-    mako           # Уведомления
-    fuzzel         # Лаунчер
-    swaybg         # Обои
+    ironbar          # Панель
+    swaylock-effects # Экран блокировки
+    tuigreet         # Экран приветствия
+    mako             # Уведомления
+    fuzzel           # Лаунчер
+    swaybg           # Обои
 
     # Терминалы и редакторы
     kitty
