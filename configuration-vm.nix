@@ -1,8 +1,6 @@
 { pkgs, ... }: {
   imports = [ ./common.nix ];
 
-  networking.hostName = "barzakh";
-
   # Специфичные настройки ВМ
   virtualisation.vmware.guest.enable = true;
   services.xserver.videoDrivers = [ "vmware" ];
