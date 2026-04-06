@@ -1,0 +1,24 @@
+
+# 0. Подключение сети
+nmcli device wifi connect "ИМЯ_СЕТИ" password "ПАРОЛЬ"
+
+# 1. Клонирование конфига в оперативную память для старта
+git clone URL_РЕПО /tmp/config
+cd /tmp/config
+
+# 2. Разметка диска через Disko
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- --mode disko ./disko-thinkpad.nix
+
+# 3. Перенос конфига на размеченный диск
+mkdir -p /mnt/home/cowsha/.config
+cp -r /tmp/config/* /mnt/home/cowsha/.config/
+
+# 4. Генерация аппаратного конфига
+nixos-generate-config --root /mnt --no-filesystems
+cp /mnt/etc/nixos/hardware-configuration.nix /mnt/home/cowsha/.config/
+
+# 5. Установка
+nixos-install --flake /mnt/home/cowsha/.config#thinkpad
+
+# 6. Финиш
+reboot

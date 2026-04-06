@@ -1,0 +1,5 @@
+result
+*.save
+*.swp
+*~
+.direnv/
