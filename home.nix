@@ -40,7 +40,12 @@
       line-color = "00000000";
       inside-color = "00000088";
       separator-color = "00000000";
+      verifying-color = "0000ff";
+      wrong-color = "ff0000"; 
+      text-verifying-color = "ffffff";
+      text-wrong-color = "ffffff";
 
+      font = "JetBrains Mono";
       fade-in = "0.2";
       
     };
