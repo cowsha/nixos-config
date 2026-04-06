@@ -9,6 +9,7 @@
     shellAliases = {
       nix-build-vm = "sudo nixos-rebuild switch --flake .#vm";
       nix-build-tp = "sudo nixos-rebuild switch --flake .#thinkpad";
+      nix-switch-home = "nix run home-manager -- switch --flake .#${username}";
     };
   };
 
@@ -22,7 +23,6 @@
   };
   programs.swaylock = {
     enable = true;
-    package = pkgs.swaylock-effects;
     settings = {
       # Основные параметры
       daemonize = true;
@@ -67,4 +67,3 @@
     };
   };
 }
-	

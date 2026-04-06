@@ -7,25 +7,28 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, disko, home-manager, ... }: {
+  outputs = { self, nixpkgs, disko, home-manager, ... }@inputs: 
+  let
+    #_____ИМЯ_ПОЛЬЗОВАТЕЛЯ__________________________________________________
+    user = "cowsha"; 
+  in
+  {
     nixosConfigurations = {
       
       # Сборка для виртуалки: sudo nixos-rebuild switch --flake .#vm
       vm = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit inputs user; };
         modules = [
           disko.nixosModules.disko
           ./disko-vm.nix
           ./configuration-vm.nix
           home-manager.nixosModules.home-manager
-          ({ config, ... }: {
+          ({ ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            # Передаем username внутрь home.nix
-            home-manager.extraSpecialArgs = { 
-              username = config._module.args.username; 
-            };
-            home-manager.users.${config._module.args.username} = import ./home.nix;
+            home-manager.extraSpecialArgs = { username = user; }; 
+            home-manager.users.${user} = import ./home.nix;
           })
         ];
       };
@@ -33,24 +36,28 @@
       # Сборка для ноута: sudo nixos-rebuild switch --flake .#thinkpad
       thinkpad = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit inputs user; };
         modules = [
           disko.nixosModules.disko
           ./disko-thinkpad.nix
           ./configuration-thinkpad.nix
-          ./hardware-configuration.nix 
+          ./hardware-configuration.nix
           home-manager.nixosModules.home-manager
-          ({ config, ... }: {
+          ({ ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            # Передаем username внутрь home.nix
-            home-manager.extraSpecialArgs = { 
-              username = config._module.args.username; 
-            };
-            home-manager.users.${config._module.args.username} = import ./home.nix;
+            home-manager.extraSpecialArgs = { username = user; };
+            home-manager.users.${user} = import ./home.nix;
           })
         ];
       };
+    };
 
+    # Конфигурация для работы команды home-manager switch
+    homeConfigurations.${user} = home-manager.lib.homeManagerConfiguration {
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      extraSpecialArgs = { inherit inputs; username = user; };
+      modules = [ ./home.nix ];
     };
   };
 }

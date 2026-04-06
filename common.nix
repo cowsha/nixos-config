@@ -1,10 +1,5 @@
-{ pkgs, ... }: 
-let
-  #_____ИМЯ_ПОЛЬЗОВАТЕЛЯ__________________________________________________
-  username = "cowsha";
-in
+{ pkgs, user, ... }: 
 {
-  _module.args.username = username; # Это прокинет имя в другие файлы
   # 1. Загрузчик и ядро
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "max";
@@ -42,7 +37,8 @@ in
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   # 5. Пакеты (Общие для всех машин)
-  environment.systemPackages = with pkgs; [
+  environment.systemPackages = with pkgs;
+  [
     # Интерфейс и оболочка
     ironbar          # Панель
     swaylock-effects # Экран блокировки
@@ -74,7 +70,6 @@ in
     git
     pavucontrol   # Микшер
     cava          # Визуализатор
-
   ];
 
   # 6. Настройки Nix и оптимизация системы
@@ -88,7 +83,8 @@ in
   system.stateVersion = "24.11";
 
   # 7. Настройка пользователя
-  users.users.${username} = {
+  _module.args.username = user;
+  users.users.${user} = {
     isNormalUser = true;
     extraGroups = [ 
       "wheel"           # Sudo
