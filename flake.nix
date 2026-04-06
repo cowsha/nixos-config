@@ -18,11 +18,11 @@
           ./disko-vm.nix
           ./configuration-vm.nix
           home-manager.nixosModules.home-manager
-          {
+          ({ config, ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.${config._module.args.username} = import ./home.nix;
-          }
+          })
         ];
       };
 
@@ -35,11 +35,11 @@
           ./configuration-thinkpad.nix
           ./hardware-configuration.nix 
           home-manager.nixosModules.home-manager
-          {
+          ({ config, ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.${config._module.args.username} = import ./home.nix;
-          }
+          })
         ];
       };
 
