@@ -44,12 +44,12 @@ in
   # 5. Пакеты (Общие для всех машин)
   environment.systemPackages = with pkgs; [
     # Интерфейс и оболочка
-    ironbar         # Панель
-    swaylock        # Экран блокировки
-    greetd.tuigreet # Экран приветствия
-    mako            # Уведомления
-    fuzzel          # Лаунчер
-    swaybg          # Обои
+    ironbar        # Панель
+    swaylock       # Экран блокировки
+    tuigreet       # Экран приветствия
+    mako           # Уведомления
+    fuzzel         # Лаунчер
+    swaybg         # Обои
 
     # Терминалы и редакторы
     kitty
@@ -111,7 +111,7 @@ in
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.greetd.tuigreet}/bin/tuigreet --time --remember --cmd niri";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri";
         user = "greeter";
       };
     };
