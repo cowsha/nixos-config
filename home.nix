@@ -7,9 +7,9 @@
   programs.bash = {
     enable = true;
     shellAliases = {
-      nix-build-vm = "sudo nixos-rebuild switch --flake .#vm";
-      nix-build-tp = "sudo nixos-rebuild switch --flake .#thinkpad";
-      nix-switch-home = "nix run home-manager -- switch --flake .#${username}";
+      nix-build-vm = "sudo nixos-rebuild switch --flake /home/${username}/.config#vm";
+      nix-build-tp = "sudo nixos-rebuild switch --flake /home/${username}/.config#thinkpad";
+      nix-switch-home = "nix run home-manager -- switch --flake /home/${username}/.config#${username}";
     };
   };
 
