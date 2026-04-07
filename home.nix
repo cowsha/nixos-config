@@ -7,10 +7,9 @@
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
+      set -g fish_transient_prompt 1
+    '';
 
-    set -g fish_transient_prompt 1
-
-  '';
     shellAliases = {
       nix-build-vm = "sudo nixos-rebuild switch --flake /home/${username}/.config#vm";
       nix-build-tp = "sudo nixos-rebuild switch --flake /home/${username}/.config#thinkpad";
@@ -31,37 +30,56 @@
 	  sha256 = "sha256-vL2/Nm9Z9cdaptx8sJqbX5AnRtfd68x4ZKWdQk5Cngo=";
         };
       }
+      {
+        name = "base16-fish";
+        src = pkgs.fetchFromGitHub {
+          owner = "tomyun";
+          repo = "base16-fish";
+          rev = "master";
+          sha256 = "sha256-PebymhVYbL8trDVVXxCvZgc0S5VxI7I1Hv4RMSquTpA=";
+        };
+      }
     ];
+
   };
   programs.starship = {
   enable = true;
   enableFishIntegration = true;
   settings = {
-    format = "$os$directory$git_branch$git_status$fill$status$line_break$character";
+    format = "$os$custom$git_branch$git_status$fill$status$line_break$character";
 
     status = {
       disabled = false;
-      success_symbol = "[  ](bg:#D4B34C fg:#00FF00)";
-      symbol = "[  ](bg:#D4B34C fg:#FF0000)";
-      format = "[░](fg:#D4B34C)$symbol";
+      success_symbol = "[░](fg:#33AB79)[  ](bg:#33AB79 fg:#FFFFFF)";
+      symbol = "[░](fg:#C23A5C)[  ](bg:#C23A5C fg:#FFFFFF)";
+      format = "$symbol";
     };
 
     os = {
       disabled = false;
       format = "[$symbol](bg:#ffffff fg:#5277C3)";
-      symbols.NixOS = " ";
+      symbols.NixOS = "  ";
     };
 
-    directory = {
-      format = "[░](bg:#5277C3 fg:#ffffff)[ $path ](bg:#3465A4 fg:white)";
+    custom = {
+      dir_no_git = {
+        when = "! git rev-parse --is-inside-work-tree 2>/dev/null";
+        command = "echo \"$PWD\" | sed \"s|^$HOME|~|\"";
+        format = "[░](bg:#5277C3 fg:#ffffff)[ $output ](bg:#3465A4 fg:white)[░](fg:#5277C3)";
+      };
+      dir_git = {
+        when = "git rev-parse --is-inside-work-tree 2>/dev/null";
+        command = "echo \"$PWD\" | sed \"s|^$HOME|~|\"";
+        format = "[░](bg:#5277C3 fg:#ffffff)[ $output ](bg:#3465A4 fg:white)";
+      };
     };
 
     git_branch = {
-      format = "[░](fg:#5277C3 bg:#D4B34C)[  $branch ](bg:#D4B34C fg:white)";
+      format = "[░](fg:#5277C3 bg:#D4B34C)[  $branch ](bg:#D4B34C fg:#000000)";
     };
 
     git_status = {
-      format = "[($all_status$ahead_behind)](bg:#D4B34C fg:#722f37)";
+      format = "[($all_status$ahead_behind)](bg:#D4B34C fg:#000000)[░](fg:#D4B34C)";
     };
 
     fill = {
@@ -70,8 +88,8 @@
     };
 
     character = {
-      success_symbol = "[❯](bold green) ";
-      error_symbol = "[❯](bold red) ";
+      success_symbol = "[❯](white) ";
+      error_symbol = "[❯](white) ";
     };
   };
 };
