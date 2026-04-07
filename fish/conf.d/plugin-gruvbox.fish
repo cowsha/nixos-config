@@ -1,1 +1,1 @@
-/nix/store/v05zkpqqzpc6hzz0zb26y8zkfzkq62n1-home-manager-files/.config/fish/conf.d/plugin-gruvbox.fish
+/nix/store/0sa5f5s7wx4mghmyv9n7vcwh51vsm0kc-home-manager-files/.config/fish/conf.d/plugin-gruvbox.fish

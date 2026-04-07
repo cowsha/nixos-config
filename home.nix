@@ -6,13 +6,18 @@
 
   programs.fish = {
     enable = true;
+    interactiveShellInit = ''
+
+    set -g fish_transient_prompt 1
+
+  '';
     shellAliases = {
       nix-build-vm = "sudo nixos-rebuild switch --flake /home/${username}/.config#vm";
       nix-build-tp = "sudo nixos-rebuild switch --flake /home/${username}/.config#thinkpad";
       nix-switch-home = "nix run home-manager -- switch --flake /home/${username}/.config#${username}";
     };
     plugins = [
-      { name = "tide"; src = pkgs.fishPlugins.tide.src; }
+     #{ name = "tide"; src = pkgs.fishPlugins.tide.src; } ACTING SUS
       { name = "bass"; src = pkgs.fishPlugins.bass.src; }
       { name = "fzf-fish"; src = pkgs.fishPlugins.fzf-fish.src; }
       { name = "done"; src = pkgs.fishPlugins.done.src; }
@@ -28,6 +33,48 @@
       }
     ];
   };
+  programs.starship = {
+  enable = true;
+  enableFishIntegration = true;
+  settings = {
+    format = "$os$directory$git_branch$git_status$fill$status$line_break$character";
+
+    status = {
+      disabled = false;
+      success_symbol = "[  ](bg:#D4B34C fg:#00FF00)";
+      symbol = "[  ](bg:#D4B34C fg:#FF0000)";
+      format = "[░](fg:#D4B34C)$symbol";
+    };
+
+    os = {
+      disabled = false;
+      format = "[$symbol](bg:#ffffff fg:#5277C3)";
+      symbols.NixOS = " ";
+    };
+
+    directory = {
+      format = "[░](bg:#5277C3 fg:#ffffff)[ $path ](bg:#3465A4 fg:white)";
+    };
+
+    git_branch = {
+      format = "[░](fg:#5277C3 bg:#D4B34C)[  $branch ](bg:#D4B34C fg:white)";
+    };
+
+    git_status = {
+      format = "[($all_status$ahead_behind)](bg:#D4B34C fg:#722f37)";
+    };
+
+    fill = {
+      symbol = "░";
+      style = "fg:#444444";
+    };
+
+    character = {
+      success_symbol = "[❯](bold green) ";
+      error_symbol = "[❯](bold red) ";
+    };
+  };
+};
   # Актуальные замены утилит
   programs.bat.enable = true;
   programs.eza = {
