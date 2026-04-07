@@ -61,16 +61,23 @@
     playerctl     # Медиа-клавиши
     clipse        # Менеджер буфера обмена
     wl-clipboard  # Инструменты Wayland для буфера
+    ripgrep       # Замена grep
+    fd            # Замена find
+    pavucontrol   # Микшер
+    cava          # Визуализатор
 
     # Скриншоты
     grim
     slurp
 
     # Основа
-    git
-    pavucontrol   # Микшер
-    cava          # Визуализатор
+    
   ];
+
+  # Системные модули программ
+  programs.fish.enable = true;
+  programs.zoxide.enable = true;
+  programs.git.enable = true;
 
   # 6. Настройки Nix и оптимизация системы
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -86,6 +93,7 @@
   _module.args.username = user;
   users.users.${user} = {
     isNormalUser = true;
+    shell = pkgs.fish; 	#Fish shell
     extraGroups = [ 
       "wheel"           # Sudo
       "networkmanager"  # Сеть

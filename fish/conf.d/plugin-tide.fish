@@ -1,0 +1,1 @@
+/nix/store/v05zkpqqzpc6hzz0zb26y8zkfzkq62n1-home-manager-files/.config/fish/conf.d/plugin-tide.fish

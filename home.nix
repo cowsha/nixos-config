@@ -4,14 +4,38 @@
   home.stateVersion = "24.11";
   programs.home-manager.enable = true;
 
-  programs.bash = {
+  programs.fish = {
     enable = true;
     shellAliases = {
       nix-build-vm = "sudo nixos-rebuild switch --flake /home/${username}/.config#vm";
       nix-build-tp = "sudo nixos-rebuild switch --flake /home/${username}/.config#thinkpad";
       nix-switch-home = "nix run home-manager -- switch --flake /home/${username}/.config#${username}";
     };
+    plugins = [
+      { name = "tide"; src = pkgs.fishPlugins.tide.src; }
+      { name = "bass"; src = pkgs.fishPlugins.bass.src; }
+      { name = "fzf-fish"; src = pkgs.fishPlugins.fzf-fish.src; }
+      { name = "done"; src = pkgs.fishPlugins.done.src; }
+      # Добавляем Gruvbox как плагин через fetchFromGitHub
+      {
+        name = "gruvbox";
+        src = pkgs.fetchFromGitHub {
+          owner = "jomik";
+          repo = "fish-gruvbox";
+          rev = "master"; 
+	  sha256 = "sha256-vL2/Nm9Z9cdaptx8sJqbX5AnRtfd68x4ZKWdQk5Cngo=";
+        };
+      }
+    ];
   };
+  # Актуальные замены утилит
+  programs.bat.enable = true;
+  programs.eza = {
+    enable = true;
+    icons = "auto";
+  };
+  programs.fzf.enable = true;
+  programs.zoxide.enableFishIntegration = true;
 
   programs.neovim = {
     enable = true;
@@ -20,6 +44,12 @@
       gruvbox-material
       nerdtree
     ];
+    extraConfig = ''
+      set termguicolors
+      set background=dark
+      let g:gruvbox_material_background = 'soft'
+      colorscheme gruvbox-material
+    '';
   };
   programs.swaylock = {
     enable = true;
