@@ -1,64 +1,95 @@
 { pkgs, username, config, ... }: 
 
 let
-  gtkTheme = "Gruvbox-Dark-B";
-  iconTheme = "Gruvbox-Plus-Dark";
-  cursorTheme = "Capitaine Cursors";
-  cursorSize = 24;
+  # Централизованные переменные оформления
+  appearance = {
+    gtkTheme = "Gruvbox-Dark-B";
+    iconTheme = "Gruvbox-Plus-Dark";
+    cursorTheme = "Capitaine Cursors";
+    cursorSize = 24;
+    # Пакет темы вынесен сюда для удобства
+    gtkPkg = pkgs.gruvbox-dark-gtk;
+  };
 in
-
 {
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
   programs.home-manager.enable = true;
 
-  # Применяем переменные в настройках GTK
+  # 1. Настройка GTK
   gtk = {
     enable = true;
-    gtk4.theme = {
-      name = gtkTheme;
-      package = pkgs.gruvbox-dark-gtk;
-    };
+    
+    # Темы интерфейса
     theme = {
-      name = gtkTheme;
-      package = pkgs.gruvbox-dark-gtk;
+      name = appearance.gtkTheme;
+      package = appearance.gtkPkg;
     };
+    
+    # Иконки
     iconTheme = {
-      name = iconTheme;
+      name = appearance.iconTheme;
       package = pkgs.gruvbox-plus-icons;
     };
+
+    # Курсор внутри GTK-приложений
     cursorTheme = {
-      name = cursorTheme;
+      name = appearance.cursorTheme;
       package = pkgs.capitaine-cursors;
+    };
+
+    # Настройка для GTK 4 (используем объект, как требовал Nix)
+    gtk4.theme = {
+      name = appearance.gtkTheme;
+      package = appearance.gtkPkg;
+    };
+
+    # Принудительная запись в файлы настроек (тот самый хак)
+    gtk3.extraConfig = {
+      "gtk-theme-name" = appearance.gtkTheme;
+      "gtk-icon-theme-name" = appearance.iconTheme;
+      "gtk-cursor-theme-name" = appearance.cursorTheme;
+      "gtk-cursor-theme-size" = appearance.cursorSize;
+      "gtk-application-prefer-dark-theme" = 1;
+    };
+
+    gtk4.extraConfig = {
+      Settings = ''
+        gtk-theme-name=${appearance.gtkTheme}
+        gtk-icon-theme-name=${appearance.iconTheme}
+        gtk-cursor-theme-name=${appearance.cursorTheme}
+        gtk-cursor-theme-size=${toString appearance.cursorSize} # Добавили toString
+        gtk-application-prefer-dark-theme=1
+      '';
     };
   };
 
-  # Применяем переменные для курсора
+  # 2. Системный указатель курсора (для Niri и Wayland)
   home.pointerCursor = {
     gtk.enable = true;
     x11.enable = true;
-    name = cursorTheme;
+    name = appearance.cursorTheme;
     package = pkgs.capitaine-cursors;
-    size = cursorSize;
+    size = appearance.cursorSize;
   };
 
-  # Применяем переменные в dconf (для порталов и софта)
+  # 3. База данных dconf (нужна порталам для Thunar)
   dconf.settings = {
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
-      gtk-theme = gtkTheme;
-      icon-theme = iconTheme;
-      cursor-theme = cursorTheme;
-      cursor-size = cursorSize;
+      gtk-theme = appearance.gtkTheme;
+      icon-theme = appearance.iconTheme;
+      cursor-theme = appearance.cursorTheme;
+      cursor-size = appearance.cursorSize;
     };
   };
 
-  # Применяем переменные в сессионных переменных
+  # 4. Переменные окружения
   home.sessionVariables = {
-    GTK_THEME = gtkTheme;
-    XCURSOR_THEME = cursorTheme;
-    XCURSOR_SIZE = toString cursorSize; # Превращаем число в строку для среды
+    GTK_THEME = appearance.gtkTheme;
+    XCURSOR_THEME = appearance.cursorTheme;
+    XCURSOR_SIZE = toString appearance.cursorSize;
   };
 
   programs.fish = {
@@ -97,8 +128,8 @@ in
         };
       }
     ];
-
   };
+
   programs.starship = {
   enable = true;
   enableFishIntegration = true;

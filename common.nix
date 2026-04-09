@@ -40,6 +40,7 @@
   environment.systemPackages = with pkgs;
   [
     # Интерфейс и оболочка
+    xdg-desktop-portal-gtk
     ironbar          # Панель
     swaylock-effects # Экран блокировки
     tuigreet         # Экран приветствия
@@ -83,6 +84,13 @@
   programs.zoxide.enable = true;
   programs.git.enable = true;
   programs.dconf.enable = true; # Важно для сохранения настроек тем
+
+  # Порталы — КРИТИЧНО для тем в Wayland
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = "*"; # Использовать доступный портал для всех запросов
+  };
 
   # Настройка Thunar и плагинов
   programs.thunar = {
