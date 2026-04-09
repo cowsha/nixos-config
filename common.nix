@@ -1,9 +1,5 @@
 { pkgs, user, ... }: 
 {
-  imports = [
-    ./boot.nix
-  ];
-
   # 1. Загрузчик и ядро
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "max";
