@@ -54,6 +54,7 @@
     # Софт
     legcord       # Дискорд клиент
     firefox
+    file-roller   # Менеджер архивов
 
     # Утилиты
     btop          # Мониторинг
@@ -70,14 +71,28 @@
     grim
     slurp
 
-    # Основа
-    
+    # Поддержка превью в файловом менеджере
+    ffmpegthumbnailer # Для видео
+    poppler           # Для PDF
+    freetype          # Для шрифтов
+    libgsf            # Для ODF/Office документов
   ];
 
   # Системные модули программ
   programs.fish.enable = true;
   programs.zoxide.enable = true;
   programs.git.enable = true;
+  programs.dconf.enable = true; # Важно для сохранения настроек тем
+
+  # Настройка Thunar и плагинов
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs; [
+      thunar-archive-plugin # Связь с file-roller
+      thunar-volman         # Управление флешками
+      thunar-vcs-plugin     # Интеграция Git (эмблемы и меню)
+    ];
+  };
 
   # 6. Настройки Nix и оптимизация системы
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -109,6 +124,8 @@
   # 8. Системные сервисы
   services.dbus.enable = true;
   services.btrfs.autoScrub.enable = true;
+  services.gvfs.enable = true;    # Для монтирования дисков и корзины
+  services.tumbler.enable = true; # Для генерации превью
 
   # 9. GREETD (Автозапуск Niri через TUI)
   services.greetd = {

@@ -1,8 +1,65 @@
-{ pkgs, username, ... }: {
+{ pkgs, username, config, ... }: 
+
+let
+  gtkTheme = "Gruvbox-Dark-B";
+  iconTheme = "Gruvbox-Plus-Dark";
+  cursorTheme = "Capitaine Cursors";
+  cursorSize = 24;
+in
+
+{
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
   programs.home-manager.enable = true;
+
+  # Применяем переменные в настройках GTK
+  gtk = {
+    enable = true;
+    gtk4.theme = {
+      name = gtkTheme;
+      package = pkgs.gruvbox-dark-gtk;
+    };
+    theme = {
+      name = gtkTheme;
+      package = pkgs.gruvbox-dark-gtk;
+    };
+    iconTheme = {
+      name = iconTheme;
+      package = pkgs.gruvbox-plus-icons;
+    };
+    cursorTheme = {
+      name = cursorTheme;
+      package = pkgs.capitaine-cursors;
+    };
+  };
+
+  # Применяем переменные для курсора
+  home.pointerCursor = {
+    gtk.enable = true;
+    x11.enable = true;
+    name = cursorTheme;
+    package = pkgs.capitaine-cursors;
+    size = cursorSize;
+  };
+
+  # Применяем переменные в dconf (для порталов и софта)
+  dconf.settings = {
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-dark";
+      gtk-theme = gtkTheme;
+      icon-theme = iconTheme;
+      cursor-theme = cursorTheme;
+      cursor-size = cursorSize;
+    };
+  };
+
+  # Применяем переменные в сессионных переменных
+  home.sessionVariables = {
+    GTK_THEME = gtkTheme;
+    XCURSOR_THEME = cursorTheme;
+    XCURSOR_SIZE = toString cursorSize; # Превращаем число в строку для среды
+  };
 
   programs.fish = {
     enable = true;
