@@ -91,12 +91,12 @@ in
 
   # 5. Переменные окружения
   home.sessionVariables = {
-    GTK_THEME = appearance.gtkTheme;
+    XDG_CURRENT_DESKTOP = "niri";
+    GTK_USE_PORTAL = "1";
     XCURSOR_THEME = appearance.cursorTheme;
     XCURSOR_SIZE = toString appearance.cursorSize;
-    XCURSOR_PATH = "/home/${username}/.icons:/home/${username}/.local/share/icons";
-    GTK_USE_PORTAL = "1";
-    XDG_CURRENT_DESKTOP = "niri";
+    XCURSOR_PATH = "$HOME/.local/share/icons:/run/current-system/sw/share/icons:/etc/profiles/per-user/${username}/share/icons";
+    GTK_THEME = appearance.gtkTheme;
   };
   
   programs.fish = {
