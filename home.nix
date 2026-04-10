@@ -4,11 +4,14 @@ let
   # Централизованные переменные оформления
   appearance = {
     gtkTheme = "Gruvbox-Dark-B";
-    iconTheme = "Gruvbox-Plus-Dark";
-    cursorTheme = "Capitaine Cursors";
-    cursorSize = 24;
-    # Пакет темы вынесен сюда для удобства
     gtkPkg = pkgs.gruvbox-dark-gtk;
+
+    iconTheme = "Gruvbox-Plus-Dark";
+    iconPkg = pkgs.gruvbox-plus-icons;
+
+    cursorTheme = "Capitaine Cursors";
+    cursorPkg = pkgs.capitaine-cursors;
+    cursorSize = 24;
   };
 in
 {
@@ -21,31 +24,26 @@ in
   gtk = {
     enable = true;
     
-    # Темы интерфейса
     theme = {
       name = appearance.gtkTheme;
       package = appearance.gtkPkg;
     };
     
-    # Иконки
     iconTheme = {
       name = appearance.iconTheme;
-      package = pkgs.gruvbox-plus-icons;
+      package = appearance.iconPkg;
     };
 
-    # Курсор внутри GTK-приложений
     cursorTheme = {
       name = appearance.cursorTheme;
-      package = pkgs.capitaine-cursors;
+      package = appearance.cursorPkg;
     };
 
-    # Настройка для GTK 4 (используем объект, как требовал Nix)
     gtk4.theme = {
       name = appearance.gtkTheme;
       package = appearance.gtkPkg;
     };
 
-    # Принудительная запись в файлы настроек (тот самый хак)
     gtk3.extraConfig = {
       "gtk-theme-name" = appearance.gtkTheme;
       "gtk-icon-theme-name" = appearance.iconTheme;
@@ -59,7 +57,7 @@ in
         gtk-theme-name=${appearance.gtkTheme}
         gtk-icon-theme-name=${appearance.iconTheme}
         gtk-cursor-theme-name=${appearance.cursorTheme}
-        gtk-cursor-theme-size=${toString appearance.cursorSize} # Добавили toString
+        gtk-cursor-theme-size=${toString appearance.cursorSize}
         gtk-application-prefer-dark-theme=1
       '';
     };
@@ -70,7 +68,7 @@ in
     gtk.enable = true;
     x11.enable = true;
     name = appearance.cursorTheme;
-    package = pkgs.capitaine-cursors;
+    package = appearance.cursorPkg;
     size = appearance.cursorSize;
   };
 
@@ -85,11 +83,18 @@ in
     };
   };
 
-  # 4. Переменные окружения
+  # 4. Принудительные симлинки (решение проблемы невидимости тем)
+  home.file = {
+    ".local/share/themes/${appearance.gtkTheme}".source = "${appearance.gtkPkg}/share/themes/${appearance.gtkTheme}";
+    ".local/share/icons/${appearance.iconTheme}".source = "${appearance.iconPkg}/share/icons/${appearance.iconTheme}"; 
+  };
+
+  # 5. Переменные окружения
   home.sessionVariables = {
     GTK_THEME = appearance.gtkTheme;
     XCURSOR_THEME = appearance.cursorTheme;
     XCURSOR_SIZE = toString appearance.cursorSize;
+    XCURSOR_PATH = "/home/${username}/.icons:/home/${username}/.local/share/icons";
     GTK_USE_PORTAL = "1";
     XDG_CURRENT_DESKTOP = "niri";
   };

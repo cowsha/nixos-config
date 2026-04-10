@@ -41,6 +41,7 @@
   [
     # Интерфейс и оболочка
     xdg-desktop-portal-gtk
+    gsettings-desktop-schemas
     glib             # для gsettings и работы портала
     ironbar          # Панель
     swaylock-effects # Экран блокировки
@@ -48,6 +49,12 @@
     mako             # Уведомления
     fuzzel           # Лаунчер
     swaybg           # Обои
+
+    # Темы оформления
+    gruvbox-dark-gtk
+    gruvbox-plus-icons
+    capitaine-cursors
+    gsettings-desktop-schemas
 
     # Терминалы и редакторы
     kitty
@@ -84,7 +91,6 @@
   programs.fish.enable = true;
   programs.zoxide.enable = true;
   programs.git.enable = true;
-  programs.gsettings-desktop-schemas.enable = true; # схемы настроек GNOME
   programs.dconf.enable = true; # Важно для сохранения настроек тем
 
   # Порталы — КРИТИЧНО для тем в Wayland
@@ -92,7 +98,7 @@
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.common.default = "gtk"; # Использование GTK портала для всех запросов
-    config.niri.default = "gtk";
+    config.niri.default = pkgs.lib.mkForce "gtk";
   };
 
   # Настройка Thunar и плагинов
@@ -134,6 +140,10 @@
 
   # 8. Системные сервисы
   services.dbus.enable = true;
+  # Регистрируем схемы в системной шине DBus для работы GTK настроек
+  services.dbus.packages = [ pkgs.gsettings-desktop-schemas ];
+  services.dbus.implementation = "broker"; # Порталы ждут появления графики
+
   services.btrfs.autoScrub.enable = true;
   services.gvfs.enable = true;    # Для монтирования дисков и корзины
   services.tumbler.enable = true; # Для генерации превью
