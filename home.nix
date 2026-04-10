@@ -91,7 +91,7 @@ in
     XCURSOR_THEME = appearance.cursorTheme;
     XCURSOR_SIZE = toString appearance.cursorSize;
   };
-
+  
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
