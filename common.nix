@@ -49,6 +49,7 @@
     mako             # Уведомления
     fuzzel           # Лаунчер
     swaybg           # Обои
+    nwg-look
 
     # Темы оформления
     gruvbox-dark-gtk
@@ -95,11 +96,10 @@
 
   # Порталы — КРИТИЧНО для тем в Wayland
   xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config.common.default = "gtk"; # Использование GTK портала для всех запросов
-    config.niri.default = pkgs.lib.mkForce "gtk";
-  };
+  enable = true;
+  config.common.default = [ "gtk" "gnome" ]; # Явно указываем приоритет
+  extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+};
 
   environment.sessionVariables = {
     XDG_DATA_DIRS = [ 
