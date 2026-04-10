@@ -41,6 +41,8 @@
   [
     # Интерфейс и оболочка
     xdg-desktop-portal-gtk
+    glib             	       # для gsettings и работы портала
+    gsettings-desktop-schemas  # схемы настроек GNOME
     ironbar          # Панель
     swaylock-effects # Экран блокировки
     tuigreet         # Экран приветствия
@@ -89,7 +91,7 @@
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config.common.default = "*"; # Использовать доступный портал для всех запросов
+    config.common.default = "gtk"; # Использование GTK портала для всех запросов
   };
 
   # Настройка Thunar и плагинов
