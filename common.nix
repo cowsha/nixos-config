@@ -41,8 +41,7 @@
   [
     # Интерфейс и оболочка
     xdg-desktop-portal-gtk
-    glib             	       # для gsettings и работы портала
-    gsettings-desktop-schemas  # схемы настроек GNOME
+    glib             # для gsettings и работы портала
     ironbar          # Панель
     swaylock-effects # Экран блокировки
     tuigreet         # Экран приветствия
@@ -85,6 +84,7 @@
   programs.fish.enable = true;
   programs.zoxide.enable = true;
   programs.git.enable = true;
+  programs.gsettings-desktop-schemas.enable = true; # схемы настроек GNOME
   programs.dconf.enable = true; # Важно для сохранения настроек тем
 
   # Порталы — КРИТИЧНО для тем в Wayland
@@ -92,6 +92,7 @@
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.common.default = "gtk"; # Использование GTK портала для всех запросов
+    config.niri.default = "gtk";
   };
 
   # Настройка Thunar и плагинов
