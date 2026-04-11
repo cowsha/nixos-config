@@ -24,44 +24,13 @@ in
   # 1. Настройка GTK
   gtk = {
     enable = true;
+    theme = { name = appearance.gtkTheme; package = appearance.gtkPkg; };
+    iconTheme = { name = appearance.iconTheme; package = appearance.iconPkg; };
+    cursorTheme = { name = appearance.cursorTheme; package = appearance.cursorPkg; size = appearance.cursorSize; };
     
-    theme = {
-      name = appearance.gtkTheme;
-      package = appearance.gtkPkg;
-    };
-    
-    iconTheme = {
-      name = appearance.iconTheme;
-      package = appearance.iconPkg;
-    };
-
-    cursorTheme = {
-      name = appearance.cursorTheme;
-      package = appearance.cursorPkg;
-    };
-
-    gtk4.theme = {
-      name = appearance.gtkTheme;
-      package = appearance.gtkPkg;
-    };
-
-    gtk3.extraConfig = {
-      "gtk-theme-name" = appearance.gtkTheme;
-      "gtk-icon-theme-name" = appearance.iconTheme;
-      "gtk-cursor-theme-name" = appearance.cursorTheme;
-      "gtk-cursor-theme-size" = appearance.cursorSize;
-      "gtk-application-prefer-dark-theme" = 1;
-    };
-
-    gtk4.extraConfig = {
-      Settings = ''
-        gtk-theme-name=${appearance.gtkTheme}
-        gtk-icon-theme-name=${appearance.iconTheme}
-        gtk-cursor-theme-name=${appearance.cursorTheme}
-        gtk-cursor-theme-size=${toString appearance.cursorSize}
-        gtk-application-prefer-dark-theme=1
-      '';
-    };
+    gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
+    gtk4.extraConfig.Settings = "gtk-application-prefer-dark-theme=1";
+    gtk4.theme = config.gtk.theme;
   };
 
   # 2. Системный указатель курсора (для Niri и Wayland)
@@ -104,10 +73,6 @@ in
   home.sessionVariables = {
     XDG_CURRENT_DESKTOP = "niri";
     GTK_USE_PORTAL = "1";
-    XCURSOR_THEME = appearance.cursorTheme;
-    XCURSOR_SIZE = toString appearance.cursorSize;
-    XCURSOR_PATH = "$HOME/.local/share/icons:/run/current-system/sw/share/icons:/etc/profiles/per-user/${username}/share/icons";
-    GTK_THEME = appearance.gtkTheme;
   };
   
   programs.fish = {
