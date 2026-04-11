@@ -3,13 +3,14 @@
 let
   # Централизованные переменные оформления
   appearance = {
-    gtkTheme = "Gruvbox-Dark-B";
+
+    gtkTheme = "gruvbox-dark"; 
     gtkPkg = pkgs.gruvbox-dark-gtk;
 
     iconTheme = "Gruvbox-Plus-Dark";
     iconPkg = pkgs.gruvbox-plus-icons;
 
-    cursorTheme = "Capitaine Cursors";
+    cursorTheme = "capitaine-cursors";
     cursorPkg = pkgs.capitaine-cursors;
     cursorSize = 24;
   };
@@ -75,18 +76,28 @@ in
   # 3. База данных dconf (нужна порталам для Thunar)
   dconf.settings = {
     "org/gnome/desktop/interface" = {
-      color-scheme = "prefer-dark";
       gtk-theme = appearance.gtkTheme;
       icon-theme = appearance.iconTheme;
       cursor-theme = appearance.cursorTheme;
       cursor-size = appearance.cursorSize;
+      color-scheme = "prefer-dark";
+    };
+    "org/gnome/desktop/wm/preferences" = {
+      theme = appearance.gtkTheme;
     };
   };
 
+
   # 4. Принудительные симлинки (решение проблемы невидимости тем)
   home.file = {
+    # Оставляем тему и иконки (они часто не видны без этого в Wayland)
     ".local/share/themes/${appearance.gtkTheme}".source = "${appearance.gtkPkg}/share/themes/${appearance.gtkTheme}";
-    ".local/share/icons/${appearance.iconTheme}".source = "${appearance.iconPkg}/share/icons/${appearance.iconTheme}"; 
+    ".local/share/icons/${appearance.iconTheme}".source = "${appearance.iconPkg}/share/icons/${appearance.iconTheme}";
+    # Стандартный указатель для курсора (этот файл HM сам не создает, оставляем)
+    ".icons/default/index.theme".text = ''
+      [Icon Theme]
+      Inherits=${appearance.cursorTheme}
+    '';
   };
 
   # 5. Переменные окружения

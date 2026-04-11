@@ -261,7 +261,10 @@ layout {
         // bottom 64
     }
 }
-
+cursor {
+    xcursor-theme "capitaine-cursors"
+    xcursor-size 24
+}
 // Add lines like this to spawn processes at startup.
 // Note that running niri as a session supports xdg-desktop-autostart,
 // which may be more convenient to use.
