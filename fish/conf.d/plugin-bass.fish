@@ -1,1 +1,1 @@
-/nix/store/df0q4szzi23gk0lcyrp24l7409hy8sqz-home-manager-files/.config/fish/conf.d/plugin-bass.fish
+/nix/store/1yp6j6sbyvgh7332gkx9m081n0m2l6hm-home-manager-files/.config/fish/conf.d/plugin-bass.fish

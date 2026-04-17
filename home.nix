@@ -59,10 +59,6 @@ in
 
   # 4. Принудительные симлинки (решение проблемы невидимости тем)
   home.file = {
-    # Оставляем тему и иконки (они часто не видны без этого в Wayland)
-    ".local/share/themes/${appearance.gtkTheme}".source = "${appearance.gtkPkg}/share/themes/${appearance.gtkTheme}";
-    ".local/share/icons/${appearance.iconTheme}".source = "${appearance.iconPkg}/share/icons/${appearance.iconTheme}";
-    # Стандартный указатель для курсора (этот файл HM сам не создает, оставляем)
     ".icons/default/index.theme".text = ''
       [Icon Theme]
       Inherits=${appearance.cursorTheme}

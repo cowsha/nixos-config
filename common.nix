@@ -101,13 +101,6 @@
   extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 };
 
-  environment.sessionVariables = {
-    XDG_DATA_DIRS = [ 
-      "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
-      "/run/current-system/sw/share"
-    ];
-  };
-
   # Настройка Thunar и плагинов
   programs.thunar = {
     enable = true;
