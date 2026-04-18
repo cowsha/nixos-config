@@ -25,15 +25,15 @@
                 subvolumes = {
                   "@" = {
                     mountpoint = "/";
-                    mountOptions = [ "compress=zstd:3" "noatime" "discard=async" ];
+                    mountOptions = [ "compress=zstd:3" "noatime"];
                   };
                   "@home" = {
                     mountpoint = "/home";
-                    mountOptions = [ "compress=zstd:3" "noatime" "discard=async" ];
+                    mountOptions = [ "compress=zstd:3" "noatime"];
                   };
                   "@nix" = {
                     mountpoint = "/nix";
-                    mountOptions = [ "compress=zstd:3" "noatime" "discard=async" ];
+                    mountOptions = [ "compress=zstd:3" "noatime"];
                   };
                   "@swap" = {
                     mountpoint = "/.swapvol";

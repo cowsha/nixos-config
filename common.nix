@@ -1,5 +1,10 @@
-{ pkgs, user, ... }: 
+{ pkgs, user, inputs, config, ... }: 
 {
+
+  imports = [ 
+    inputs.sops-nix.nixosModules.sops # Подключаем модуль SOPS
+  ];
+
   # 1. Загрузчик и ядро
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "max";
@@ -41,7 +46,6 @@
   [
     # Интерфейс и оболочка
     xdg-desktop-portal-gtk
-    gsettings-desktop-schemas
     glib             # для gsettings и работы портала
     ironbar          # Панель
     swaylock-effects # Экран блокировки
@@ -51,12 +55,6 @@
     swaybg           # Обои
     nwg-look
 
-    # Темы оформления
-    gruvbox-dark-gtk
-    gruvbox-plus-icons
-    capitaine-cursors
-    gsettings-desktop-schemas
-
     # Терминалы и редакторы
     kitty
     neovim
@@ -65,6 +63,7 @@
     legcord       # Дискорд клиент
     firefox
     file-roller   # Менеджер архивов
+    sops	  # Секреты
 
     # Утилиты
     btop          # Мониторинг
@@ -111,15 +110,27 @@
     ];
   };
 
-  # 6. Настройки Nix и оптимизация системы
+  # 6. Настройки Nix и оптимизация системы 
+  nix.settings.auto-optimise-store = true;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nixpkgs.config.allowUnfree = true;
+  system.stateVersion = "24.11";
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 7d";
   };
-  nixpkgs.config.allowUnfree = true;
-  system.stateVersion = "24.11";
+  
+  # Настройка SOPS
+  sops = {
+    # Путь к файлу относительно common.nix
+    defaultSopsFile = ./secrets/secrets.yaml; 
+    defaultSopsFormat = "yaml";    
+    # Использование системного ключа SSH для расшифровки
+    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    secrets.user_password.neededForUsers = true;
+  };
 
   # 7. Настройка пользователя
   _module.args.username = user;
@@ -134,20 +145,19 @@
       "input"           # Устройства ввода
       "libvirtd"        # Виртуализация 
       "docker"          # Контейнеры 
-    ];
-    initialPassword = "nixos";
+    ];			# ↓ Пароль из SOPS
+    hashedPasswordFile = config.sops.secrets.user_password.path; 
   };
 
   # 8. Системные сервисы
   services.dbus.enable = true;
-  # Регистрируем схемы в системной шине DBus для работы GTK настроек
-  services.dbus.packages = [ pkgs.gsettings-desktop-schemas ];
-  services.dbus.implementation = "broker"; # Порталы ждут появления графики
-
+  services.dbus.packages = [ pkgs.gsettings-desktop-schemas ]; # Cхемы для работы GTK настроек
+  services.dbus.implementation = "broker";                     # Порталы ждут появления графики
+  services.gvfs.enable = true;                                 # Для монтирования дисков и корзины
+  services.tumbler.enable = true;                              # Для генерации превью
+  services.fstrim.enable = true;                               # Выполняет TRIM раз в неделю
   services.btrfs.autoScrub.enable = true;
-  services.gvfs.enable = true;    # Для монтирования дисков и корзины
-  services.tumbler.enable = true; # Для генерации превью
-
+  
   # 9. GREETD (Автозапуск Niri через TUI)
   services.greetd = {
     enable = true;

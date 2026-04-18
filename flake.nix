@@ -3,6 +3,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+    sops-nix.url = "github:Mic92/sops-nix";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -23,6 +24,7 @@
           disko.nixosModules.disko
           ./disko-vm.nix
           ./configuration-vm.nix
+	  inputs.sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
@@ -42,6 +44,7 @@
           ./disko-thinkpad.nix
           ./configuration-thinkpad.nix
           ./hardware-configuration.nix
+	  inputs.sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
