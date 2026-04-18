@@ -7,4 +7,16 @@ result
 /fontconfig/
 /environment.d/
 /mozilla/
+btop/
+dconf/
+fish/
+gtk-3.0/
+gtk-4.0/
+nvim/
+nwg-look/
+pulse/
+swaylock/
+Thunar/
+xfce4/
+xsettingsd/
 mkey.txt
