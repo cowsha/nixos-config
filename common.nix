@@ -128,6 +128,7 @@
     defaultSopsFile = ./secrets/secrets.yaml; 
     defaultSopsFormat = "yaml";    
     # Использование системного ключа SSH для расшифровки
+    age.keyFile = "/home/${user}/.config/mkey.txt";
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     secrets.user_password.neededForUsers = true;
   };
