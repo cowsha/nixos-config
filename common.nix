@@ -147,7 +147,8 @@
       "libvirtd"        # Виртуализация 
       "docker"          # Контейнеры 
     ];			# ↓ Пароль из SOPS
-    hashedPasswordFile = config.sops.secrets.user_password.path; 
+    #hashedPasswordFile = config.sops.secrets.user_password.path; 
+    initialPassword = "nixos";
   };
 
   # 8. Системные сервисы
