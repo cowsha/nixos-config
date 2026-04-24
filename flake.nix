@@ -25,14 +25,19 @@
           disko.nixosModules.disko
           ./disko-vm.nix
           ./configuration-vm.nix
-	  inputs.sops-nix.nixosModules.sops
-	  stylix.nixosModules.stylix
+          inputs.sops-nix.nixosModules.sops
+          stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = { username = user; }; 
-            home-manager.users.${user} = import ./home.nix;
+            home-manager.users.${user} = {
+              imports = [ 
+                ./home.nix 
+                stylix.homeManagerModules.stylix 
+              ];
+            };
           })
         ];
       };
@@ -46,14 +51,19 @@
           ./disko-thinkpad.nix
           ./configuration-thinkpad.nix
           ./hardware-configuration.nix
-	  inputs.sops-nix.nixosModules.sops
-	  stylix.nixosModules.stylix
+          inputs.sops-nix.nixosModules.sops
+          stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = { username = user; };
-            home-manager.users.${user} = import ./home.nix;
+            home-manager.users.${user} = {
+              imports = [ 
+                ./home.nix 
+                stylix.homeManagerModules.stylix 
+              ];
+            };
           })
         ];
       };
@@ -62,8 +72,11 @@
     # Конфигурация для работы команды home-manager switch
     homeConfigurations.${user} = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      extraSpecialArgs = { inherit inputs; username = user; };
-      modules = [ ./home.nix ];
+      extraSpecialArgs = { username = user; inherit inputs; };
+      modules = [ 
+        ./home.nix 
+        stylix.homeManagerModules.stylix
+      ];
     };
   };
 }
