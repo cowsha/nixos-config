@@ -6,9 +6,10 @@
     sops-nix.url = "github:Mic92/sops-nix";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    stylix.url = "github:danth/stylix";
   };
 
-  outputs = { self, nixpkgs, disko, home-manager, ... }@inputs: 
+  outputs = { self, nixpkgs, disko, home-manager, stylix, ... }@inputs: 
   let
     #_____ИМЯ_ПОЛЬЗОВАТЕЛЯ__________________________________________________
     user = "cowsha"; 
@@ -25,6 +26,7 @@
           ./disko-vm.nix
           ./configuration-vm.nix
 	  inputs.sops-nix.nixosModules.sops
+	  stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
@@ -45,6 +47,7 @@
           ./configuration-thinkpad.nix
           ./hardware-configuration.nix
 	  inputs.sops-nix.nixosModules.sops
+	  stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;

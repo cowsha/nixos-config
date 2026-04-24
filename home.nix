@@ -1,76 +1,55 @@
 { pkgs, username, config, ... }: 
-
-let
-  # Централизованные переменные оформления
-  appearance = {
-
-    gtkTheme = "gruvbox-dark"; 
-    gtkPkg = pkgs.gruvbox-dark-gtk;
-
-    iconTheme = "Gruvbox-Plus-Dark";
-    iconPkg = pkgs.gruvbox-plus-icons;
-
-    cursorTheme = "capitaine-cursors";
-    cursorPkg = pkgs.capitaine-cursors;
-    cursorSize = 24;
-  };
-in
 {
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
-  programs.home-manager.enable = true;
 
-  # 1. Настройка GTK
-  gtk = {
+  # Стилизация Stylix 
+  stylix = {
     enable = true;
-    theme = { name = appearance.gtkTheme; package = appearance.gtkPkg; };
-    iconTheme = { name = appearance.iconTheme; package = appearance.iconPkg; };
-    cursorTheme = { name = appearance.cursorTheme; package = appearance.cursorPkg; size = appearance.cursorSize; };
+    autoEnable = true;
+    polarity = "dark";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
+    image = ./wallpaper.png; 
     
-    gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
-    gtk4.extraConfig.Settings = "gtk-application-prefer-dark-theme=1";
-    gtk4.theme = config.gtk.theme;
-  };
-
-  # 2. Системный указатель курсора (для Niri и Wayland)
-  home.pointerCursor = {
-    gtk.enable = true;
-    x11.enable = true;
-    name = appearance.cursorTheme;
-    package = appearance.cursorPkg;
-    size = appearance.cursorSize;
-  };
-
-  # 3. База данных dconf (нужна порталам для Thunar)
-  dconf.settings = {
-    "org/gnome/desktop/interface" = {
-      gtk-theme = appearance.gtkTheme;
-      icon-theme = appearance.iconTheme;
-      cursor-theme = appearance.cursorTheme;
-      cursor-size = appearance.cursorSize;
-      color-scheme = "prefer-dark";
+  # Курсор
+    cursor = {
+      package = pkgs.capitaine-cursors;
+      name = "capitaine-cursors";
+      size = 24;
     };
-    "org/gnome/desktop/wm/preferences" = {
-      theme = appearance.gtkTheme;
+
+  # Шрифт
+    fonts = {
+      monospace = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font";
+      };
+      # Не используй здесь config.stylix, пиши пакет и имя явно
+      serif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font";
+      };
+      sansSerif = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font";
+      };
+      sizes = { applications = 12; terminal = 11; };
     };
   };
 
-
-  # 4. Принудительные симлинки (решение проблемы невидимости тем)
-  home.file = {
-    ".icons/default/index.theme".text = ''
-      [Icon Theme]
-      Inherits=${appearance.cursorTheme}
-    '';
-  };
-
-  # 5. Переменные окружения
+  # Переменные окружения и пакеты
   home.sessionVariables = {
     XDG_CURRENT_DESKTOP = "niri";
     GTK_USE_PORTAL = "1";
   };
-  
+
+  # Иконки
+  home.packages = with pkgs; [
+    gruvbox-plus-icons
+  ];
+
+  programs.home-manager.enable = true; 
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
