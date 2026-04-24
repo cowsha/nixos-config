@@ -128,12 +128,12 @@
     defaultSopsFile = ./secrets/secrets.yaml; 
     defaultSopsFormat = "yaml";    
     # Использование системного ключа SSH для расшифровки
-    age.keyFile = "/home/${user}/.config/mkey.txt";
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     secrets.user_password.neededForUsers = true;
   };
 
   # 7. Настройка пользователя
+  users.mutableUsers = false;
   _module.args.username = user;
   users.users.${user} = {
     isNormalUser = true;
@@ -142,6 +142,7 @@
       "wheel"           # Sudo
       "networkmanager"  # Сеть
       "video"           # Графика/Яркость
+      "render" 		# Доступ к рендерингу
       "audio"           # Звук
       "input"           # Устройства ввода
       "libvirtd"        # Виртуализация 
