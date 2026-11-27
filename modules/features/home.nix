@@ -15,7 +15,7 @@
     autoEnable = true;
     polarity = "dark";
     base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
-    image = ./wallpaper.png; 
+    image = ../../wallpaper.png;
     
   # Курсор
     cursor = {
@@ -77,7 +77,7 @@
       };
       wallpaper = {
         enabled = true;
-        default.path = "${./wallpaper.png}";
+        default.path = "${../../wallpaper.png}";
       };
     };
   };

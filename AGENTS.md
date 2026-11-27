@@ -1,110 +1,132 @@
 # AGENTS.md
 
-Этот документ описывает архитектуру репозитория и принятые решения для последующих изменений ИИ-ассистентом.
+Документ описывает архитектуру репозитория для ИИ-ассистентов и последующих рефакторингов.
 
 ## Назначение
 
-Это flake-based dotfiles-репозиторий NixOS. Основная цель — стабильная минимальная рабочая среда на Lenovo ThinkPad E495 и воспроизводимая VM-сборка для тестов.
+Репозиторий — NixOS flake для Lenovo ThinkPad E495 (AMD Ryzen) и VM в VMware.
+Цель: простая сборка, минимальная нагрузка на SSD и отказоустойчивая desktop-среда.
 
-## Файлы и ответственность
+## Архитектура
 
-- `flake.nix`: flake inputs, Cachix-конфигурация, конфигурации `vm` и `thinkpad`, Home Manager wiring.
-- `common.nix`: общая система: boot, сеть, locale, pipewire, Umbriel, Noctalia, шрифты, пакеты, пользователи, SOPS и greetd.
-- `configuration-thinkpad.nix`: hardware-specific настройки ThinkPad.
-- `configuration-vm.nix`: VM-only настройки QEMU/QXL и параметры VM.
-- `disko-thinkpad.nix`: GPT, EFI и зашифрованный Btrfs под ThinkPad.
-- `disko-vm.nix`: упрощённая non-LUKS разметка для VM.
-- `hardware-configuration.nix`: аппаратная конфигурация ThinkPad/установленной системы.
-- `home.nix`: Home Manager, Stylix, Umbriel, Noctalia, Fish и инструменты пользователя.
-- `secrets/secrets.yaml`: необязательный SOPS-файл; отсутствует намеренно для сборок без production-секретов.
+Корень содержит общую конфигурацию и flake. Host- и feature-модули строго разнесены по папкам.
+
+- `flake.nix`: inputs, `nixosModules` и `nixosConfigurations`.
+- `common.nix`: системные настройки для всех hosts.
+- `modules/features/umbriel.nix`: включение Umbriel.
+- `modules/features/noctalia.nix`: включение Noctalia и рекомендованных services.
+- `modules/features/home.nix`: Home Manager, Umbriel, Noctalia и Stylix.
+- `modules/features/noctalia.json`: базовая декларативная тема Noctalia.
+- `hosts/thinkpad`: ThinkPad hardware и Disko.
+- `hosts/vm`: VMware VM, hardware и Disko.
+
+`flake.nix` регистрирует эти модули через `nixosModules` и подключает их в конфигурации `thinkpad` и `vm`.
 
 ## Desktop stack
 
-- `Umbriel` заменил Niri как Wayland-композитор.
-- Системный модуль Umbriel подключён через `inputs.umbriel.nixosModules.default`.
-- Пользовательский модуль Umbriel подключён через `inputs.umbriel.homeModules.default`.
-- Umbriel запускается greetd командой `start-umbriel`.
-- `Noctalia` заменяет legacy ironbar/mako/fuzzel/swaybg stack.
-- Системный модуль Noctalia подключён через `inputs.noctalia.nixosModules.default`.
-- Пользовательский модуль Noctalia подключён через `inputs.noctalia.homeModules.default`.
-- Noctalia запускается через Umbriel autostart и systemd user service.
+Активный Wayland-композитор — Umbriel. Niri полностью удалён вместе с конфигурацией и legacy-пакетами.
 
-## Flake inputs
+Noctalia предоставляет панель, уведомления и лаунчер. Конфигурация Umbriel запускает Noctalia через `general.autostart`.
 
-- `nixpkgs/nixos-unstable`: основной channel.
-- `disko`: declarative partitioning.
-- `sops-nix`: опциональный пароль пользователя.
-- `home-manager`: пользовательские dotfiles.
-- `stylix`: общая темизация.
-- `nixos-hardware`: профиль Lenovo ThinkPad E495.
-- `umbriel`: upstream Umbriel, tracked через Cachix-ветку.
-- `noctalia`: upstream Noctalia, tracked через Cachix-ветку.
+Пакеты старого стека не должны возвращаться в `common.nix`:
 
-Используются публичные Cachix substituters:
+- `ironbar`
+- `fuzzel`
+- `mako`
+- `swaybg`
+- `swaylock`
 
-- `https://noctalia.cachix.org`
-- `https://umbriel.cachix.org`
+Desktop ID для сессии: `umbriel`.
 
-Не удаляйте Cachix-подстановщики ради минимальных изменений: они экономят локальную компиляцию и место.
+## Почему нет LUKS
 
-## SOPS и пользователи
+LUKS удалён сознательно:
 
-`users.mutableUsers = false`.
+- быстрый и простой тест VM;
+- меньше сложности восстановления;
+- меньше области слияния и записи под шифрованием;
+- приоритет простоты для dotfiles-конфигурации.
 
-Когда `secrets/secrets.yaml` отсутствует:
+Если в будущем понадобится шифрование, оно должно быть отдельным профилем и явно задокументировано.
 
-- SOPS default secret и `user_password` secret не объявляются.
-- Пользователь получает временный `initialPassword = "changeme"`.
+## Диски
 
-Когда файл существует:
+ThinkPad использует `/dev/nvme0n1` и GPT:
 
-- Он добавляется как `defaultSopsFile`.
-- `secrets.user_password.neededForUsers = true`.
-- Пользователь получает `hashedPasswordFile = config.sops.secrets.user_password.path`.
+- EFI: 512 МБ;
+- root Btrfs;
+- subvolumes `@`, `@home`, `@nix`;
+- `compress=zstd:3`;
+- `noatime`.
 
-Не заменяйте эту ветвь постоянным production-паролем в репозитории.
+VM использует упрощённую разметку `/dev/sda` без шифрования.
 
-## ThinkPad
+Оба hosts используют zram. Disko больше не создаёт swapfile-сабволюмы.
 
-ThinkPad-сборка импортирует `nixos-hardware.nixosModules.lenovo-thinkpad-e495`.
+## SSD и отказоустойчивость
 
-- AMD microcode и firmware включаются общим hardware-профилем и конфигурацией.
-- TLP включён для энергосбережения.
-- systemd-boot включён в `common.nix`.
-- EFI partition: 512 МБ.
-- Корень и `/home` находятся в зашифрованном Btrfs через LUKS.
-- `noatime` и zstd используются для снижения износа SSD.
-- `fstrim.enable = true` включён в `common.nix`.
+- `zramSwap.enable = true`.
+- `services.fstrim.enable = true`.
+- `services.btrfs.autoScrub.enable = true`.
+- `boot.loader.systemd-boot.enable = true`.
+- disk Btrfs использует zstd compression и noatime.
+
+Эти настройки снижают запись и упрощают откат системы, но не заменяют резервное копирование.
+
+## Пользователи и SOPS
+
+`users.mutableUsers = true`.
+
+Тестовый пароль по умолчанию: `initialPassword = "changeme"`. Это временная мера и требует смены в реальной установке.
+
+`hashedPasswordFile` не объявляется в обязательной конфигурации. SOPS остаётся опциональным и не должен ломать оценку и сборку flake без секрета.
 
 ## VM
 
-VM-сборка не использует профиль nixos-hardware или ThinkPad Disko/LUKS.
+VM-конфигурация включает:
 
-- RAM: 4 ГБ.
-- CPU: 2 cores.
-- Драйверы: QXL/modesetting/VMware compatibility.
-- VM Disko остаётся без шифрования для удобства тестов.
-- VM может включать SSH для локальной отладки.
+- VMware guest integration;
+- драйверы `vmware`, `qxl`, `modesetting`;
+- 2 CPU;
+- 4 ГБ RAM;
+- SSH для локальной отладки;
+- без nixos-hardware профиля ThinkPad;
+- без LUKS.
 
-## Проверки перед коммитом
+## ThinkPad
 
-Обязательная проверка:
+ThinkPad-модуль:
+
+- AMD KVM: `kvm-amd`;
+- AMD microcode;
+- redistributable firmware;
+- TLP;
+- NVMe Disko;
+- без VMware guest.
+
+## Контейнеры
+
+Используется Podman. Docker-группа не является стандартной частью общей конфигурации.
+
+## Flake inputs
+
+- `nixpkgs/nixos-unstable`
+- `disko`
+- `sops-nix`
+- `home-manager`
+- `stylix`
+- `nixos-hardware`
+- `umbriel`
+- `noctalia`
+
+Для скорости используются Cachix-подстановщики Umbriel и Noctalia.
+
+## Проверка перед коммитом
 
 ```bash
 nix flake check
-```
-
-Визуальная/QEMU-проверка VM:
-
-```bash
 nixos-rebuild build-vm --flake .#vm
-```
-
-После успешной сборки:
-
-```bash
 nix-collect-garbage -d
-sudo nix-collect-garbage -d
 ```
 
-Не добавляйте тяжелые графические или редакторские пакеты ради одного теста. При изменении desktop stack проверяйте, что legacy Niri-пакеты не возвращаются в `common.nix` и `home.nix`.
+Если Nix недоступен в Codespaces, сначала выполнить rebuild devcontainer с feature Nix. Не коммитить синтаксически непроверенный flake.

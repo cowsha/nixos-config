@@ -1,67 +1,104 @@
-# NixOS Dotfiles Workshop
+# NixOS Dotfiles
 
-Репозиторий содержит flake-based конфигурацию NixOS для Lenovo ThinkPad E495 и тестовой VM.
+Flake-based конфигурация NixOS для Lenovo ThinkPad E495 с AMD Ryzen и тестовой VM в VMware.
 
-## Что установлено
+## Система
 
 - Wayland-композитор Umbriel.
-- Рабочая оболочка Noctalia для панели, уведомлений и лаунчера.
-- Home Manager, Stylix, Fish и Kitty.
-- Общие утилиты Wayland: wl-clipboard, grim и slurp.
-- Вариант для ThinkPad с AMD firmware, TLP и LUKS через Disko.
-- Отдельный вариант VM для QEMU с 2 CPU и 4 ГБ RAM.
+- Desktop shell Noctalia для панели, лаунчера и уведомлений.
+- Home Manager + Stylix.
+- Fish, Kitty, Firefox и базовые Wayland-утилиты.
+- Podman вместо Docker.
+- Btrfs с `noatime` и `compress=zstd:3`.
+- zram для снижения записи на SSD.
+- TRIM и Btrfs scrub.
+- systemd-boot.
 
-## Быстрый старт
+LUKS намеренно не используется: приоритет — простота восстановления и минимальная нагрузка на SSD.
 
-Перейдите в каталог репозитория и проверьте flake:
+## Структура
+
+```text
+nixos-dotfiles/
+├── flake.nix
+├── common.nix
+├── .sops.yaml
+├── README.md
+├── AGENTS.md
+├── modules/features/
+│   ├── home.nix
+│   ├── umbriel.nix
+│   ├── noctalia.nix
+│   └── noctalia.json
+└── hosts/
+    ├── thinkpad/
+    │   ├── default.nix
+    │   ├── disko.nix
+    │   └── hardware.nix
+    └── vm/
+        ├── default.nix
+        ├── disko.nix
+        └── hardware.nix
+```
+
+## Проверка и сборка
+
+Проверить flake:
 
 ```bash
 nix flake check
 ```
 
-Сборка тестовой VM:
+Собрать VM-конфигурацию:
 
 ```bash
 nixos-rebuild build-vm --flake .#vm
 ```
 
-Применение конфигурации на текущей системе:
+Запустить VM в VMware:
 
 ```bash
 sudo nixos-rebuild switch --flake .#vm
-# или
+```
+
+VM использует VMware Guest Tools, QXL/VMware-драйверы, 2 CPU и 4 ГБ RAM.
+
+## ThinkPad
+
+Конфигурация для ThinkPad E495 включает AMD KVM-модуль `kvm-amd`, профиль nixos-hardware и NVMe `/dev/nvme0n1`.
+
+Разметить диск через Disko:
+
+```bash
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko \
+  -- --mode disko ./hosts/thinkpad/disko.nix
+```
+
+Установить конфигурацию:
+
+```bash
 sudo nixos-rebuild switch --flake .#thinkpad
 ```
 
-Обновить все locked inputs и применить конфигурацию:
+## Обновление
+
+Обновить locked inputs и применить ThinkPad-конфигурацию:
 
 ```bash
 nix flake update
 sudo nixos-rebuild switch --flake .#thinkpad
 ```
 
-После успешной сборки освободите старые поколения и неиспользуемые store-объекты:
+После успешной сборки очистить старые поколения:
 
 ```bash
 nix-collect-garbage -d
 sudo nix-collect-garbage -d
 ```
 
-## Восстановление пароля из SOPS
+## Пароль и SOPS
 
-Если файла `secrets/secrets.yaml` нет, сборка использует временный пароль `changeme`.
-Это безопасно только для тестовой среды: смените пароль сразу после входа.
+Для сборок без production-секретов система использует временный пароль `changeme`.
+Это допустимо только для тестового окружения: смените пароль сразу после входа.
 
-Для восстановленного production-пароля:
-
-1. Убедитесь, что системный SSH-ключ доступен по `/etc/ssh/ssh_host_ed25519_key`.
-2. Создайте `secrets/secrets.yaml` в формате SOPS с ключом `user_password`.
-3. Зашифруйте файл ключами, указанными в `.sops.yaml`.
-4. Соберите систему после восстановления файла:
-
-```bash
-nix flake check
-sudo nixos-rebuild switch --flake .#thinkpad
-```
-
-Не коммитьте расшифрованные секреты и приватные ключи.
+SOPS-файл при отсутствии не объявляется как обязательная зависимость сборки. Если он восстановлен, не коммитьте расшифрованные данные или приватные ключи.
