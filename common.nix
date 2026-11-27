@@ -1,4 +1,8 @@
-{ pkgs, user, inputs, config, ... }: 
+{ pkgs, lib, user, inputs, config, ... }:
+let
+  secretsFile = ./secrets/secrets.yaml;
+  hasSecrets = builtins.pathExists secretsFile;
+in
 {
 
   imports = [ 
@@ -124,11 +128,11 @@
   
   # Настройка SOPS
   sops = {
-    # Путь к файлу относительно common.nix
-    defaultSopsFile = ./secrets/secrets.yaml; 
-    defaultSopsFormat = "yaml";    
+    defaultSopsFormat = "yaml";
     # Использование системного ключа SSH для расшифровки
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  } // lib.optionalAttrs hasSecrets {
+    defaultSopsFile = secretsFile;
     secrets.user_password.neededForUsers = true;
   };
 
@@ -147,9 +151,12 @@
       "input"           # Устройства ввода
       "libvirtd"        # Виртуализация 
       "docker"          # Контейнеры 
-    ];			# ↓ Пароль из SOPS
+    ];
+  } // (if hasSecrets then {
     hashedPasswordFile = config.sops.secrets.user_password.path;
-  };
+  } else {
+    initialPassword = "changeme";
+  });
 
   # 8. Системные сервисы
   services.dbus.enable = true;
