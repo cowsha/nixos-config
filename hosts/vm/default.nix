@@ -1,6 +1,4 @@
 { pkgs, ... }: {
-  imports = [ ./common.nix ];
-
   # Специфичные настройки ВМ для тестов в QEMU
   services.xserver.videoDrivers = [ "qxl" "modesetting" "vmware" ];
 

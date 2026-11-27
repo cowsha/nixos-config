@@ -29,6 +29,17 @@
     user = "cowsha"; 
   in
   {
+    nixosModules = {
+      common = ./common.nix;
+      umbriel = ./modules/features/umbriel.nix;
+      noctalia = ./modules/features/noctalia.nix;
+      home-config = ./modules/features/home.nix;
+      thinkpad-hardware = ./hosts/thinkpad/hardware.nix;
+      thinkpad-disko = ./hosts/thinkpad/disko.nix;
+      vm-hardware = ./hosts/vm/hardware.nix;
+      vm-disko = ./hosts/vm/disko.nix;
+    };
+
     nixosConfigurations = {
       
       # Сборка для виртуалки: sudo nixos-rebuild switch --flake .#vm
@@ -36,9 +47,13 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs user; };
         modules = [
+          self.nixosModules.common
+          self.nixosModules.umbriel
+          self.nixosModules.noctalia
+          self.nixosModules.vm-disko
+          self.nixosModules.vm-hardware
           disko.nixosModules.disko
-          ./disko-vm.nix
-          ./configuration-vm.nix
+          ./hosts/vm/default.nix
           inputs.sops-nix.nixosModules.sops
           stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
@@ -48,7 +63,7 @@
             home-manager.extraSpecialArgs = { username = user; }; 
             home-manager.users.${user} = {
               imports = [ 
-                ./home.nix 
+                self.nixosModules.home-config
                 stylix.homeManagerModules.stylix 
               ];
             };
@@ -61,11 +76,14 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs user; };
         modules = [
+          self.nixosModules.common
+          self.nixosModules.umbriel
+          self.nixosModules.noctalia
+          self.nixosModules.thinkpad-disko
+          self.nixosModules.thinkpad-hardware
           inputs.nixos-hardware.nixosModules.lenovo-thinkpad-e495
           disko.nixosModules.disko
-          ./disko-thinkpad.nix
-          ./configuration-thinkpad.nix
-          ./hardware-configuration.nix
+          ./hosts/thinkpad/default.nix
           inputs.sops-nix.nixosModules.sops
           stylix.nixosModules.stylix
           home-manager.nixosModules.home-manager
@@ -75,7 +93,7 @@
             home-manager.extraSpecialArgs = { username = user; };
             home-manager.users.${user} = {
               imports = [ 
-                ./home.nix 
+                self.nixosModules.home-config
                 stylix.homeManagerModules.stylix 
               ];
             };
@@ -89,7 +107,7 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       extraSpecialArgs = { username = user; inherit inputs; };
       modules = [ 
-        ./home.nix 
+        self.nixosModules.home-config
         stylix.homeManagerModules.stylix
       ];
     };
