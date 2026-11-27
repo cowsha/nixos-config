@@ -61,6 +61,7 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs user; };
         modules = [
+          inputs.nixos-hardware.nixosModules.lenovo-thinkpad-e495
           disko.nixosModules.disko
           ./disko-thinkpad.nix
           ./configuration-thinkpad.nix

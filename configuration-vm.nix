@@ -1,9 +1,16 @@
 { pkgs, ... }: {
   imports = [ ./common.nix ];
 
-  # Специфичные настройки ВМ
-  virtualisation.vmware.guest.enable = true;
-  services.xserver.videoDrivers = [ "vmware" ];
+  # Специфичные настройки ВМ для тестов в QEMU
+  services.xserver.videoDrivers = [ "qxl" "modesetting" "vmware" ];
+
+  virtualisation.vmVariant = {
+    virtualisation = {
+      memorySize = 4096;
+      cores = 2;
+      qemu.options = [ "-vga qxl" ];
+    };
+  };
   
   services.openssh = {
     enable = true;
@@ -19,8 +26,4 @@
     GSK_RENDERER = "ngl";
   };
 
-  # Дополнительные пакеты только для виртуалки
-  environment.systemPackages = with pkgs; [
-    open-vm-tools # VMWARE компоненты
-  ];
 }
