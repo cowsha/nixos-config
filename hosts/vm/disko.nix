@@ -35,10 +35,6 @@
                     mountpoint = "/nix";
                     mountOptions = [ "compress=zstd:3" "noatime" ];
                   };
-                  "@swap" = {
-                    mountpoint = "/.swapvol";
-                    swap.swapfile.size = "2G"; # 2 ГБ свопа хватит для тестов в VM
-                  };
                 };
               };
             };

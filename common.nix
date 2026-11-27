@@ -156,6 +156,7 @@ in
   services.dbus.implementation = "broker";                     # Порталы ждут появления графики
   services.gvfs.enable = true;                                 # Для монтирования дисков и корзины
   services.tumbler.enable = true;                              # Для генерации превью
+  zramSwap.enable = true;
   services.fstrim.enable = true;                               # Выполняет TRIM раз в неделю
   services.btrfs.autoScrub.enable = true;
   
