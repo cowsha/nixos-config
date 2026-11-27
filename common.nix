@@ -7,6 +7,8 @@ in
 
   imports = [ 
     inputs.sops-nix.nixosModules.sops # Подключаем модуль SOPS
+    inputs.umbriel.nixosModules.default
+    inputs.noctalia.nixosModules.default
   ];
 
   # 1. Загрузчик и ядро
@@ -42,6 +44,11 @@ in
   };
 
   # 4. Окружение и шрифты
+  programs.umbriel.enable = true;
+  programs.noctalia = {
+    enable = true;
+    recommendedServices.enable = true;
+  };
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   # 5. Пакеты (Общие для всех машин)

@@ -1,5 +1,10 @@
-{ pkgs, username, config, ... }: 
+{ pkgs, username, config, inputs, ... }:
 {
+  imports = [
+    inputs.umbriel.homeModules.default
+    inputs.noctalia.homeModules.default
+  ];
+
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
@@ -40,8 +45,41 @@
 
   # Переменные окружения и пакеты
   home.sessionVariables = {
-    XDG_CURRENT_DESKTOP = "niri";
+    XDG_CURRENT_DESKTOP = "Umbriel";
     GTK_USE_PORTAL = "1";
+  };
+
+  programs.umbriel = {
+    enable = true;
+    settings = {
+      general.autostart = [ "noctalia" ];
+      layout = {
+        mode = "scrolling";
+        gap = 5;
+      };
+      keybinds = {
+        "Mod+Return" = "spawn kitty";
+        "Mod+Q" = "window-close";
+        "Mod+R" = "spawn noctalia msg panel-toggle launcher";
+      };
+    };
+  };
+
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+    extraPackages = [ pkgs.wl-clipboard pkgs.grim pkgs.slurp ];
+    settings = {
+      theme = {
+        mode = "dark";
+        source = "builtin";
+        builtin = "Catppuccin";
+      };
+      wallpaper = {
+        enabled = true;
+        default.path = "${./wallpaper.png}";
+      };
+    };
   };
 
   # Иконки
@@ -161,26 +199,5 @@
       let g:gruvbox_material_background = 'soft'
       colorscheme gruvbox-material
     '';
-  };
-programs.swaylock = {
-    enable = true;
-    settings = {
-      # ОСТАВЛЯЕМ функционал
-      daemonize = true;
-      screenshots = true;
-      clock = true;
-      indicator = true;
-      indicator-radius = 100;
-      indicator-thickness = 3;
-      fade-in = "0.4";
-      effect-blur = "10x5";
-      effect-vignette = "0.5:0.5";
-
-      # УДАЛЯЕМ (или комментируем) все строки с цветами:
-      # ring-color = "00000000";
-      # inside-color = "00000000";
-      # inside-clear-color = "00000000";
-      # ... и так далее
-    };
   };
 }
