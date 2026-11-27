@@ -45,7 +45,7 @@
 
   # Переменные окружения и пакеты
   home.sessionVariables = {
-    XDG_CURRENT_DESKTOP = "Umbriel";
+    XDG_CURRENT_DESKTOP = "umbriel";
     GTK_USE_PORTAL = "1";
   };
 

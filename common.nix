@@ -37,11 +37,6 @@ in
   };
 
   # 4. Окружение и шрифты
-  programs.umbriel.enable = true;
-  programs.noctalia = {
-    enable = true;
-    recommendedServices.enable = true;
-  };
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   # 5. Пакеты (Общие для всех машин)
@@ -165,7 +160,7 @@ in
     enable = true;
     settings = {
       default_session = {
-        command = "start-umbriel";
+        command = "umbriel --cmd umbriel";
         user = "greeter";
       };
     };
@@ -173,5 +168,4 @@ in
 
   # Разрешения для работы сессий и локскрина
   security.polkit.enable = true;
-  security.pam.services.swaylock = {};
 }
