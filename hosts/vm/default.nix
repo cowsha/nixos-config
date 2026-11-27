@@ -1,5 +1,6 @@
 { pkgs, ... }: {
   # Специфичные настройки ВМ для тестов в QEMU
+  virtualisation.vmware.guest.enable = true;
   services.xserver.videoDrivers = [ "qxl" "modesetting" "vmware" ];
 
   virtualisation.vmVariant = {

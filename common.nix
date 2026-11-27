@@ -1,16 +1,9 @@
-{ pkgs, lib, user, inputs, config, ... }:
+{ pkgs, lib, user, ... }:
 let
   secretsFile = ./secrets/secrets.yaml;
   hasSecrets = builtins.pathExists secretsFile;
 in
 {
-
-  imports = [ 
-    inputs.sops-nix.nixosModules.sops # Подключаем модуль SOPS
-    inputs.umbriel.nixosModules.default
-    inputs.noctalia.nixosModules.default
-  ];
-
   # 1. Загрузчик и ядро
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "max";
@@ -137,7 +130,7 @@ in
   };
 
   # 7. Настройка пользователя
-  users.mutableUsers = false;
+  users.mutableUsers = true;
   _module.args.username = user;
   users.users.${user} = {
     isNormalUser = true;
@@ -150,13 +143,12 @@ in
       "audio"           # Звук
       "input"           # Устройства ввода
       "libvirtd"        # Виртуализация 
-      "docker"          # Контейнеры 
+      "podman"          # Контейнеры
     ];
-  } // (if hasSecrets then {
-    hashedPasswordFile = config.sops.secrets.user_password.path;
-  } else {
     initialPassword = "changeme";
-  });
+  };
+
+  virtualisation.podman.enable = true;
 
   # 8. Системные сервисы
   services.dbus.enable = true;

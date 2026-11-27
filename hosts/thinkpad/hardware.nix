@@ -1,1 +1,3 @@
-{ ... }: { }
+{ ... }: {
+  boot.kernelModules = [ "kvm-amd" ];
+}
