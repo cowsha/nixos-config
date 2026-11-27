@@ -42,7 +42,6 @@ in
   };
 
   # 4. Окружение и шрифты
-  programs.niri.enable = true;
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   # 5. Пакеты (Общие для всех машин)
@@ -51,12 +50,6 @@ in
     # Интерфейс и оболочка
     xdg-desktop-portal-gtk
     glib             # для gsettings и работы портала
-    ironbar          # Панель
-    swaylock-effects # Экран блокировки
-    tuigreet         # Экран приветствия
-    mako             # Уведомления
-    fuzzel           # Лаунчер
-    swaybg           # Обои
     nwg-look
 
     # Терминалы и редакторы
@@ -167,12 +160,12 @@ in
   services.fstrim.enable = true;                               # Выполняет TRIM раз в неделю
   services.btrfs.autoScrub.enable = true;
   
-  # 9. GREETD (Автозапуск Niri через TUI)
+  # 9. GREETD (запуск Umbriel)
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri";
+        command = "start-umbriel";
         user = "greeter";
       };
     };
