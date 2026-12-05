@@ -98,16 +98,35 @@ sudo reboot
 
 ## Первый вход и пароль
 
-Временный пароль `changeme` задан в `common.nix` для обоих профилей и открыт в конфигурации. При `users.mutableUsers = false` он применяется при каждой активации, пока не заменён. Не подключай систему с этим паролем к недоверенной сети.
+Временный пароль `changeme` задан в `common.nix` для обоих профилей. Для создания ThinkPad-секрета VM будет использовать только публичный recipient; приватный age-ключ останется на Windows.
 
-Для постоянного пароля создай age identity на доверенном компьютере, вне репозитория:
+После первого входа клонируй рабочую копию в отдельный каталог:
 
 ```bash
-install -d -m 0700 ~/.age
-nix shell nixpkgs#age -c age-keygen -o ~/.age/thinkpad.key
+git clone https://github.com/cowsha/nixos-config.git ~/nixos-config
+cd ~/nixos-config
 ```
 
-Добавь напечатанный публичный recipient в `secrets.nix`, затем создай хэш. Если `mkpasswd` отсутствует, открой оболочку с `whois`:
+### 1. Создай ключ на Windows
+
+Скачай Windows x64 архив с [официальной страницы релизов age](https://github.com/FiloSottile/age/releases/latest), распакуй его и открой PowerShell в папке с `age-keygen.exe`. Создай ключ вне Git-репозитория:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.age" | Out-Null
+.\age-keygen.exe -o "$HOME\.age\thinkpad.key"
+```
+
+Сохрани строку `Public key: age1...`: это публичный recipient. Файл `thinkpad.key` — приватный ключ; не отправляй его в VM и не добавляй в Git.
+
+### 2. Зашифруй пароль в VM
+
+В VM войди как `cowsha` с паролем `changeme`. В `~/nixos-config` создай файл `secrets.nix`:
+
+```bash
+nano secrets.nix
+```
+
+Вставь recipient, полученный на Windows:
 
 ```nix
 let
@@ -117,41 +136,78 @@ in {
 }
 ```
 
+Установи временно утилиту `mkpasswd` и создай хэш выбранного пароля:
+
 ```bash
 nix shell nixpkgs#whois
 mkpasswd -m yescrypt > /tmp/hash.txt
 ```
 
-Зашифруй хэш в корне репозитория. В редакторе Agenix вставь содержимое `/tmp/hash.txt` и сохрани файл:
+Зашифруй хэш Agenix. В открывшемся редакторе вставь содержимое `/tmp/hash.txt` и сохрани файл:
 
 ```bash
 nix run github:ryantm/agenix -- -e secrets/user_password.age
 ```
 
-В `common.nix` добавь `config` к аргументам модуля и настрой секрет. Удали строку `initialPassword = "changeme"`:
+После проверки удали временный хэш:
+
+```bash
+rm -f /tmp/hash.txt
+```
+
+### 3. Скопируй файлы из VM в Windows
+
+В VM узнай её NAT-адрес:
+
+```bash
+ip -4 -br address
+```
+
+В Windows PowerShell замени пример IP на адрес VM и скопируй два файла из `~/nixos-config`. При первом подключении подтверди ключ SSH словом `yes`, затем введи пароль VM `changeme`:
+
+```powershell
+$vmIp = "192.168.1.123"
+$exportDir = "$env:USERPROFILE\Documents\ThinkPad-secrets"
+New-Item -ItemType Directory -Force $exportDir | Out-Null
+scp "cowsha@${vmIp}:/home/cowsha/nixos-config/secrets.nix" $exportDir
+scp "cowsha@${vmIp}:/home/cowsha/nixos-config/secrets/user_password.age" $exportDir
+```
+
+Если `scp` не найден, добавь компонент **OpenSSH Client** в Windows через **Settings > Apps > Optional Features**. Приватный ключ уже находится в `$HOME\.age\thinkpad.key` на Windows; положи его в надёжное место вне репозитория. `.age` и `secrets.nix` можно добавить в Git, приватный ключ — нельзя.
+
+Скопируй экспортированные файлы в Windows-клон репозитория: `secrets.nix` — в корень, `user_password.age` — в папку `secrets`.
+
+```powershell
+$repo = "$env:USERPROFILE\source\nixos-config"
+Copy-Item "$exportDir\secrets.nix" "$repo\secrets.nix"
+Copy-Item "$exportDir\user_password.age" "$repo\secrets\user_password.age"
+```
+
+### 4. Подключи секрет только к ThinkPad
+
+Не добавляй ThinkPad-секрет в `common.nix`: VM не имеет приватного ключа ThinkPad и не сможет его расшифровать. После первого входа на ThinkPad скопируй приватный ключ с защищённого носителя:
+
+```bash
+sudo install -D -m 0600 /путь/к/thinkpad.key /etc/age/identity.key
+```
+
+В `hosts/thinkpad/default.nix` добавь `config` и `user` к аргументам модуля. Следующие параметры добавь внутрь существующего набора настроек; не заменяй ими весь файл, чтобы сохранить firmware и TLP:
 
 ```nix
 age.identityPaths = [ "/etc/age/identity.key" ];
 age.secrets.user_password = {
-  file = ./secrets/user_password.age;
+  file = ../../secrets/user_password.age;
   neededForUsers = true;
 };
 users.users.${user}.hashedPasswordFile = config.age.secrets.user_password.path;
+}
 ```
 
-Приватный ключ нельзя коммитить. Скопируй его на устройство с правами `0600`:
-
-```bash
-sudo install -D -m 0600 ~/.age/thinkpad.key /etc/age/identity.key
-```
-
-Затем примени профиль:
+Перед применением удали общий `initialPassword = "changeme"` из `common.nix`. Если VM по-прежнему нужна с временным паролем, оставь его только в `hosts/vm/default.nix`. Затем на ThinkPad примени профиль:
 
 ```bash
 sudo nixos-rebuild switch --flake .#thinkpad
 ```
-
-Открытый хэш и приватный identity не добавляй в Git. После успешного входа удали временный `/tmp/hash.txt`.
 
 ## Порог зарядки батареи
 
