@@ -73,9 +73,10 @@
   # 7. Настройка пользователя
   users.mutableUsers = false;
   _module.args.username = user;
-  # Пароль настраивается через agenix. См. README.md, раздел "Первый вход и настройка пароля".
+  # Общий временный пароль заменить через Agenix до постоянного использования.
   users.users.${user} = {
     isNormalUser = true;
+    initialPassword = "changeme";
     shell = pkgs.fish; 	#Fish shell
     extraGroups = [ 
       "wheel"           # Sudo

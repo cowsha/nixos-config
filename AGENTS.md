@@ -17,7 +17,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `flake.nix` — Flake inputs, публичные `nixosModules`, две `nixosConfigurations`, общая переменная `user = "cowsha"` и Home Manager конфигурация.
 - `flake.lock` — закреплённые версии Flake inputs. На момент аудита он не синхронизирован с `flake.nix`: содержит старую запись `sops-nix`, но не содержит `agenix`.
 - `common.nix` — Agenix module import, загрузчик, сеть, локаль, PipeWire, Fish, порталы, Nix GC, учётная запись, Podman, DBus, GVFS, zram, TRIM, Btrfs scrub, greetd и системное состояние `24.11`.
-- `hosts/thinkpad/default.nix` — redistributable firmware, AMD microcode, TLP и `GSK_RENDERER`.
+- `hosts/thinkpad/default.nix` — redistributable firmware, AMD microcode, TLP (с отключённым power-profiles-daemon) и `GSK_RENDERER`.
 - `hosts/thinkpad/disko.nix` — GPT-разметка `/dev/nvme0n1`: EFI 512 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/thinkpad/hardware.nix` — модуль ядра `kvm-amd`.
 - `hosts/vm/default.nix` — VMware guest option, QXL/modesetting/VMware video drivers, QEMU `vmVariant` (4 ГиБ, 2 CPU), SSH, порт 22 и переменные графики.
@@ -51,15 +51,15 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
 
-**Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. `common.nix` не задаёт пароль; только `hosts/vm/default.nix` содержит открытый временный `initialPassword = "changeme"` для disposable VM. Это публичный тестовый пароль, не использовать его для ThinkPad, недоверенной сети или реальных данных; для постоянного использования VM заменить на Agenix.
+**Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. `common.nix` задаёт открытый временный `initialPassword = "changeme"` для всех профилей, чтобы разрешить первый вход. При следующей активации он также заменит пароль существующей установки. Это публичный пароль только для установки и локальной проверки; заменить его через Agenix до постоянного или сетевого использования. При подключении `hashedPasswordFile` удалить `initialPassword`; `passwd` не является постоянной сменой пароля.
 
 **Старый desktop stack.** Niri, ironbar, fuzzel, mako, swaybg и swaylock ранее использовались/обсуждались, но в текущих подключённых модулях отсутствуют. Это историческая справка, не рекомендация к изменению архитектуры.
 
 ## greetd и диагностика сессии
 
-`common.nix` включает `services.greetd` и запускает `${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'umbriel --cmd umbriel'` от системного пользователя `greeter`. `tuigreet` запрашивает логин и пароль, затем запускает Umbriel от вошедшего пользователя; это интерактивный вход, не auto-login. VM получает тестовый пароль из `hosts/vm/default.nix`, ThinkPad требует предварительной настройки Agenix.
+`common.nix` включает `services.greetd` и запускает `${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'umbriel --cmd umbriel'` от системного пользователя `greeter`. `tuigreet` запрашивает логин и пароль, затем запускает Umbriel от вошедшего пользователя; это интерактивный вход, не auto-login. Все профили получают временный пароль `changeme` из `common.nix`; после установки его нужно заменить через Agenix.
 
-Если меняется greetd-команда или frontend, сохраните интерактивную аутентификацию и передачу управления Umbriel после входа. Новый хост без временного VM-пароля должен получить учётные данные декларативно, предпочтительно через Agenix.
+Если меняется greetd-команда или frontend, сохраните интерактивную аутентификацию и передачу управления Umbriel после входа. На новых хостах заменяйте общий временный пароль на индивидуальный секрет Agenix.
 
 Диагностика: перейти на TTY через `Ctrl`+`Alt`+`F2`, проверить `systemctl status greetd` и `sudo journalctl -b -u greetd.service`. Ошибки Noctalia из пользовательской systemd-сессии смотреть через `journalctl --user -b -u noctalia.service`. Проверять фактический process user и environment, а не предполагать, что процесс greeter принадлежит `cowsha`.
 
@@ -67,7 +67,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 Agenix подключён через `inputs.agenix.nixosModules.default` в `common.nix`. `age.secrets` сейчас пуст; заготовка закомментирована, поэтому сборка не зависит от отсутствующих файлов. `secrets.nix`, `.age` файлы и identity keys в репозитории отсутствуют. В `.gitignore` исключены `secrets/*.yaml`, но `.age` намеренно может быть tracked.
 
-Нельзя коммитить открытые пароли, password hashes, приватные age/SSH keys, расшифрованные секреты, token-файлы и содержимое runtime-конфигов, если они содержат credentials. Единственное исключение — публичный `initialPassword = "changeme"` в `hosts/vm/default.nix` для disposable VM; не переносить его в общие или реальные хосты. Публичный age recipient допустим; приватный identity key — нет. Секреты, однажды попавшие в публичную историю, нужно считать раскрытыми и ротировать, даже если коммит переписан.
+Нельзя коммитить открытые пароли, password hashes, приватные age/SSH keys, расшифрованные секреты, token-файлы и содержимое runtime-конфигов, если они содержат credentials. Единственное исключение — общий открытый `initialPassword = "changeme"` в `common.nix` для первичной установки всех профилей. Он делает все устройства уязвимыми до замены через Agenix; не использовать его в недоверенной сети или с реальными данными. Публичный age recipient допустим; приватный identity key — нет. Секреты, однажды попавшие в публичную историю, нужно считать раскрытыми и ротировать, даже если коммит переписан.
 
 Первый секрет (пример — хэш пароля, а не пароль в открытом виде):
 
@@ -87,7 +87,7 @@ Agenix подключён через `inputs.agenix.nixosModules.default` в `co
 
 ## Карта хостов и известные ограничения
 
-**ThinkPad.** `hosts/thinkpad/disko.nix` фиксирует `/dev/nvme0n1`, EFI 512 МБ и Btrfs subvolumes `@`, `@home`, `@nix`; `extraArgs = [ "-f" ]` делает Disko разрушительным для выбранного диска. `default.nix` включает AMD microcode, firmware, TLP; `hardware.nix` добавляет `kvm-amd`. `desktop-apps.nix` подключён только здесь.
+**ThinkPad.** `hosts/thinkpad/disko.nix` фиксирует `/dev/nvme0n1`, EFI 512 МБ и Btrfs subvolumes `@`, `@home`, `@nix`; `extraArgs = [ "-f" ]` делает Disko разрушительным для выбранного диска. `default.nix` включает AMD microcode, firmware и TLP, отключая конфликтующий power-profiles-daemon; `hardware.nix` добавляет `kvm-amd`. `desktop-apps.nix` подключён только здесь.
 
 **VM.** `hosts/vm/disko.nix` фиксирует `/dev/sda`, EFI 256 МБ и аналогичные Btrfs subvolumes. `default.nix` одновременно объявляет VMware guest integration/drivers и `virtualisation.vmVariant` с `qemu.options = [ "-vga qxl" ]`, 2 CPU и 4 ГиБ RAM. `nixos-rebuild build-vm` создаёт QEMU VM; наличие VMware tools не превращает этот результат в VMware VM. Рассматривать это как ограничение профиля, не обещать оба runtime пути одинаково проверенными.
 

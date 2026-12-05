@@ -1,164 +1,113 @@
-# NixOS Dotfiles
+# NixOS E495
 
-## Что это?
+Flake с конфигурациями ThinkPad E495 и тестовой VM. Сначала проверь конфигурацию; команды Disko форматируют целевой диск.
 
-Flake содержит конфигурации NixOS для Lenovo ThinkPad E495 и тестовой VM. Архитектура обеих систем — `x86_64-linux`, имя пользователя в `flake.nix` — `cowsha`.
+## Содержание
 
-| Профиль | Назначение | Диск | Особенности |
-| --- | --- | --- | --- |
-| `thinkpad` | Lenovo ThinkPad E495 | `/dev/nvme0n1` | AMD, `kvm-amd`, TLP и настольные приложения |
-| `vm` | Установка в VMware или тестирование | `/dev/sda` | VMware guest tools, SSH; QEMU-вариант: 2 CPU и 4 ГиБ RAM |
+- [Подготовка](#подготовка)
+- [Установка в VMware](#установка-в-vmware)
+- [Установка ThinkPad](#установка-thinkpad)
+- [Первый вход и пароль](#первый-вход-и-пароль)
+- [Порог зарядки батареи](#порог-зарядки-батареи)
+- [Обновление и откат](#обновление-и-откат)
+- [Диагностика](#диагностика)
+- [Справка](#справка)
 
-Общие настройки находятся в [common.nix](common.nix), профили и Flake inputs — в [flake.nix](flake.nix), настройки дисков — в `hosts/<профиль>/disko.nix`. Home Manager настраивает домашние программы. Stylix задаёт Gruvbox Dark Hard, JetBrains Mono и обои; Noctalia использует палитру Stylix. Текущий `assets/wallpaper.png` — небольшой placeholder. Starship и Neovim имеют собственные настройки цветов.
+| Профиль | Назначение | Диск |
+| --- | --- | --- |
+| `thinkpad` | Lenovo ThinkPad E495 | NVMe |
+| `vm` | Тестовая установка VMware или QEMU | `/dev/sda` |
 
-Системные GUI-приложения и Thunar описаны в [modules/features/desktop-apps.nix](modules/features/desktop-apps.nix) и подключаются только к ThinkPad. Домашние программы, Fish, Starship, Neovim, Umbriel и Noctalia настроены в [modules/features/home.nix](modules/features/home.nix) для обоих профилей.
+## Подготовка
 
-## Требования
-
-Для VMware нужны Workstation или Player, NixOS Minimal ISO для `x86_64` и VM с UEFI, 4 ГБ RAM, 2 CPU, виртуальным диском 30 ГБ и сетевым адаптером NAT. Включите подключение ISO и сетевого адаптера при старте; для графики может понадобиться 3D-ускорение.
-
-Подключите сеть и получите конфигурацию. Команда обновления lock-файла нужна, потому что `flake.nix` содержит Agenix, а текущий `flake.lock` может ещё содержать SOPS и не иметь записи Agenix.
+Нужны NixOS Minimal ISO для `x86_64` и сеть. Flake inputs уже закреплены в `flake.lock`; перед установкой проверь конфигурацию:
 
 ```bash
-git clone https://github.com/cowsha/nixos-config.git
-cd nixos-config
-nix --experimental-features "nix-command flakes" flake lock
 nix --experimental-features "nix-command flakes" flake check
 ```
 
-Сохраните проверенный `flake.lock`. Disko форматирует фиксированный диск профиля: `/dev/sda` для VM или `/dev/nvme0n1` для ThinkPad. До запуска проверьте имя и размер устройства.
+Если менял `flake.nix`, сначала синхронизируй lock-файл, затем проверь его diff и повтори `flake check`:
 
-## Установка в VMware (пошагово)
+```bash
+nix --experimental-features "nix-command flakes" flake lock
+```
 
-Все команды выполняйте в терминале Live-системы. Это инструкция для начинающего пользователя; для установки ThinkPad см. раздел «Для опытных пользователей».
+## Установка в VMware
 
-### Шаг 1. Скачайте ISO
+Создай VM с UEFI, 4 ГБ RAM, 2 CPU, диском 30 ГБ и сетевым адаптером NAT. Подключи Minimal ISO и включи **Connect at power on**; для графики может потребоваться **Accelerate 3D graphics**.
 
-На [странице загрузки NixOS](https://nixos.org/download/#nixos-iso) выберите Minimal ISO для `x86_64`, не Graphical ISO. Сохраните путь к файлу.
-
-### Шаг 2. Создайте VM
-
-В мастере VMware выберите **Custom (Advanced)**, тип гостевой системы **Linux / Other Linux 64-bit**, прошивку UEFI и подключите ISO к CD/DVD. Задайте 4 ГБ RAM, 1 процессор с 2 ядрами, диск 30 ГБ и NAT с параметром **Connect at power on**.
-
-В настройках **Display** включите **Accelerate 3D graphics**. Если хост не поддерживает 3D, сначала проверьте запуск без этого параметра, затем запустите VM.
-
-### Шаг 3. Загрузитесь с ISO и подключите сеть
-
-В меню выберите **NixOS Installer** и дождитесь текстовой консоли. В терминале запустите сетевую настройку:
+Загрузи **NixOS Installer**, подключи сеть через `nmtui`, затем проверь доступ к GitHub:
 
 ```bash
 nmtui
-```
-
-Выберите **Activate a connection**, включите проводное подключение VMware, обычно `Wired connection`, затем выберите **Back** и **Quit**. Проверьте соединение:
-
-```bash
 ping -c 3 github.com
 ```
 
-Если сети нет, проверьте NAT, подключение адаптера и параметр **Connect at power on**.
-
-### Шаг 4. Скачайте конфигурацию и проверьте Flake
-
-Получите Git во временную оболочку и клонируйте репозиторий в `/tmp`:
+Склонируй конфигурацию:
 
 ```bash
 nix-shell -p git
 git clone https://github.com/cowsha/nixos-config.git /tmp/nixos-config
 cd /tmp/nixos-config
-```
-
-Обновите lock-файл и проверьте конфигурацию перед установкой:
-
-```bash
-nix --experimental-features "nix-command flakes" flake lock
 nix --experimental-features "nix-command flakes" flake check
 ```
 
-### Шаг 5. Проверьте диск и установите NixOS
-
-Профиль VM использует `/dev/sda`. Убедитесь, что это пустой 30-ГБ виртуальный диск, созданный для этой VM; если имя другое, сначала измените `hosts/vm/disko.nix`.
+Профиль VM использует `/dev/sda`. Сверь диск и убедись, что это пустой диск этой VM:
 
 ```bash
-lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
+lsblk -o NAME,SIZE,MODEL,TYPE,MOUNTPOINTS
 ```
 
-Запустите Disko. Он создаст EFI- и Btrfs-разделы и отформатирует выбранный диск.
+**Disko форматирует целевой диск.** Запускай команды только после проверки устройства:
 
 ```bash
 sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- \
   --mode disko ./hosts/vm/disko.nix
 sudo nixos-install --flake .#vm
-```
-
-Если Agenix настроен и установщик сообщает об ошибке расшифровки, проверьте recipient и identity до перезагрузки. Не задавайте пароль в общем модуле.
-
-### Шаг 6. Перезагрузитесь
-
-Перезагрузите VM и отключите ISO, если она снова запускает установщик.
-
-```bash
 sudo reboot
 ```
 
-## Первый вход
+После перезагрузки отключи ISO. Войди через `tuigreet` как `cowsha`, пароль — `changeme`. Он общий для VM и ThinkPad; замени его через Agenix до постоянного или сетевого использования.
 
-На экране `tuigreet` войдите как `cowsha` с временным паролем `changeme`. Пароль открыт в репозитории и подходит только для локальной disposable VM за NAT: не пробрасывайте SSH-порт, не размещайте VM в недоверенной сети и не используйте пароль повторно.
+## Установка ThinkPad
 
-После входа клонируйте конфигурацию в `~/.config` и примените профиль VM:
-
-```bash
-git clone https://github.com/cowsha/nixos-config.git ~/.config
-cd ~/.config
-sudo nixos-rebuild switch --flake .#vm
-```
-
-Применение конфигурации обновляет уже запущенную систему, но не запускает VM. На Linux-хосте тестовую VM QEMU можно собрать и запустить так:
+Загрузи Minimal ISO в UEFI-режиме, подключи сеть и скачай конфигурацию. Проверь модель и размер NVMe:
 
 ```bash
-nixos-rebuild build-vm --flake .#vm
-find result/bin -maxdepth 1 -type f -executable -name 'run-*-vm' -print
-./result/bin/run-nixos-vm
+lsblk -o NAME,SIZE,MODEL,TYPE,MOUNTPOINTS
+ls -l /dev/disk/by-id/
 ```
 
-Профиль сочетает VMware guest tools и драйверы с QEMU/QXL-вариантом. Ограничения описаны в [AGENTS.md](AGENTS.md).
+Disko не определяет «нужный» диск автоматически: это небезопасно, если подключено несколько накопителей. Для устойчивого имени найди ссылку `/dev/disk/by-id/`, ведущую к проверенному NVMe, и пропиши её полностью вместо `/dev/nvme0n1` в `hosts/thinkpad/disko.nix`. Не используй маску или выбор первого совпадения. Перед запуском сохрани нужные данные.
 
-## Настройка безопасного пароля (Agenix)
-
-В [common.nix](common.nix) включено `users.mutableUsers = false`, но общий модуль пароля не задаёт. Для VM локального тестирования можно оставить временный пароль; для ThinkPad настройте Agenix до установки. Не переносите пароль VM в общую конфигурацию.
-
-### Шаг 1. Создайте age identity
-
-Для VM создайте identity после первого входа. Для ThinkPad подготовьте identity до первой загрузки и безопасно перенесите приватный ключ в целевую систему. Не помещайте приватный ключ в Git.
+После проверки конфигурации запусти Disko. Эта команда форматирует выбранный диск:
 
 ```bash
-install -d -m 0700 /etc/age
-nix shell nixpkgs#age -c age-keygen -o /etc/age/identity.key
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- \
+  --mode disko ./hosts/thinkpad/disko.nix
 ```
 
-Добавьте выведенный публичный recipient `age1...` в `secrets.nix` и укажите identity в `common.nix`:
-
-```nix
-age.identityPaths = [ "/etc/age/identity.key" ];
-```
-
-### Шаг 2. Создайте хэш пароля
-
-Если утилита создания хэша отсутствует, откройте временную оболочку с пакетом `whois`:
+Установи систему и перезагрузи устройство:
 
 ```bash
-nix shell nixpkgs#whois
+sudo nixos-install --flake .#thinkpad
+sudo reboot
 ```
 
-Создайте yescrypt-хэш пароля. Файл содержит хэш, а не исходный пароль; не добавляйте его в Git.
+На первом входе используй `cowsha` / `changeme`, затем сразу настрой Agenix по следующему разделу. В конфигурации используется TLP; пороги зарядки описаны ниже.
+
+## Первый вход и пароль
+
+Временный пароль `changeme` задан в `common.nix` для обоих профилей и открыт в конфигурации. При `users.mutableUsers = false` он применяется при каждой активации, пока не заменён. Не подключай систему с этим паролем к недоверенной сети.
+
+Для постоянного пароля создай age identity на доверенном компьютере, вне репозитория:
 
 ```bash
-mkpasswd -m yescrypt > /tmp/hash.txt
+install -d -m 0700 ~/.age
+nix shell nixpkgs#age -c age-keygen -o ~/.age/thinkpad.key
 ```
 
-### Шаг 3. Зашифруйте хэш
-
-Создайте в корне репозитория `secrets.nix` с публичным recipient. Публичный recipient можно хранить в Git; приватный identity и открытый хэш — нельзя.
+Добавь напечатанный публичный recipient в `secrets.nix`, затем создай хэш. Если `mkpasswd` отсутствует, открой оболочку с `whois`:
 
 ```nix
 let
@@ -168,89 +117,64 @@ in {
 }
 ```
 
-Если секрет нужен VM, добавьте её публичный recipient. Из корня рабочей копии запустите редактор Agenix, вставьте хэш из `/tmp/hash.txt` и сохраните зашифрованный файл `secrets/user_password.age`.
+```bash
+nix shell nixpkgs#whois
+mkpasswd -m yescrypt > /tmp/hash.txt
+```
+
+Зашифруй хэш в корне репозитория. В редакторе Agenix вставь содержимое `/tmp/hash.txt` и сохрани файл:
 
 ```bash
 nix run github:ryantm/agenix -- -e secrets/user_password.age
 ```
 
-Храните `.age` файл в репозитории. Не используйте абсолютный путь `/etc/nixos/...` вместо пути внутри рабочей копии.
-
-### Шаг 4. Подключите секрет
-
-В `common.nix` добавьте `config` к аргументам модуля и настройте чтение секрета до создания пользователей:
+В `common.nix` добавь `config` к аргументам модуля и настрой секрет. Удали строку `initialPassword = "changeme"`:
 
 ```nix
-{ pkgs, user, inputs, config, ... }:
-{
-  age.identityPaths = [ "/etc/age/identity.key" ];
-  age.secrets.user_password = {
-    file = ./secrets/user_password.age;
-    neededForUsers = true;
-  };
-
-  users.users.${user}.hashedPasswordFile = config.age.secrets.user_password.path;
-}
+age.identityPaths = [ "/etc/age/identity.key" ];
+age.secrets.user_password = {
+  file = ./secrets/user_password.age;
+  neededForUsers = true;
+};
+users.users.${user}.hashedPasswordFile = config.age.secrets.user_password.path;
 ```
 
-Сохраните `secrets.nix`, зашифрованный файл и изменения конфигурации в Git. На целевой системе получите актуальную рабочую копию до сборки. Не коммитьте приватный ключ или открытый хэш.
+Приватный ключ нельзя коммитить. Скопируй его на устройство с правами `0600`:
 
-### Шаг 5. Примените конфигурацию
+```bash
+sudo install -D -m 0600 ~/.age/thinkpad.key /etc/age/identity.key
+```
 
-Из корня актуальной рабочей копии примените нужный профиль. Для ThinkPad:
+Затем примени профиль:
 
 ```bash
 sudo nixos-rebuild switch --flake .#thinkpad
 ```
 
-Для VM:
+Открытый хэш и приватный identity не добавляй в Git. После успешного входа удали временный `/tmp/hash.txt`.
+
+## Порог зарядки батареи
+
+Проверь, что контроллер E495 поддерживает пороги:
 
 ```bash
-sudo nixos-rebuild switch --flake .#vm
+sudo tlp-stat -b
 ```
 
-При настройке из ISO войдите в смонтированную систему. После применения перезагрузите систему и войдите через `tuigreet` с настроенным паролем.
+Если батарея отображается как `BAT0` и поддерживает thresholds, добавь в `hosts/thinkpad/default.nix`:
 
-```bash
-sudo nixos-enter --root /mnt
-reboot
+```nix
+services.tlp.settings = {
+  START_CHARGE_THRESH_BAT0 = 75;
+  STOP_CHARGE_THRESH_BAT0 = 80;
+};
 ```
 
-При `users.mutableUsers = false` локальная смена пароля не сохраняется после применения конфигурации. Создайте новый хэш, повторно зашифруйте секрет и примените профиль. Дополнительные правила приведены в [AGENTS.md](AGENTS.md).
+Это ограничивает заряд при постоянной работе от сети, но уменьшает доступный запас батареи. После изменения примени конфигурацию и снова проверь `tlp-stat -b`.
 
-## Для опытных пользователей
+## Обновление и откат
 
-### Установка ThinkPad
-
-Настройте Agenix до установки, загрузитесь с NixOS ISO в UEFI-режиме и подключитесь к сети. Профиль использует `/dev/nvme0n1`; проверьте устройство по модели и размеру.
-
-```bash
-lsblk -o NAME,SIZE,MODEL,TYPE,MOUNTPOINTS
-```
-
-Из корня репозитория запустите Disko и установщик:
-
-```bash
-sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- \
-  --mode disko ./hosts/thinkpad/disko.nix
-sudo nixos-install --flake .#thinkpad
-```
-
-После установки удалите ISO, перезагрузитесь и войдите с Agenix-паролем. Затем примените профиль из рабочей копии в `~/.config`:
-
-```bash
-git clone https://github.com/cowsha/nixos-config.git ~/.config
-cd ~/.config
-sudo nixos-rebuild switch --flake .#thinkpad
-```
-
-### Обслуживание темы и приложений
-
-Список GUI-приложений ThinkPad находится в `modules/features/desktop-apps.nix`; общие сервисы остаются в `common.nix`. Базовая тема задаётся `stylix.base16Scheme` в `modules/features/stylix.nix`. Noctalia использует отображение Base16 из Stylix, а Starship и Neovim имеют отдельные настройки в `modules/features/home.nix`. Для обоев замените placeholder `assets/wallpaper.png`.
-
-## Обновление системы
-
-Из `~/.config` обновите inputs, проверьте конфигурацию и примените профиль ThinkPad. Для VM замените последнюю команду профилем `vm`.
+Из каталога конфигурации проверь систему и примени профиль:
 
 ```bash
 nix flake update
@@ -258,64 +182,42 @@ nix flake check
 sudo nixos-rebuild switch --flake .#thinkpad
 ```
 
-Обновление меняет `flake.lock`, но не устанавливает систему. Просмотрите изменения lock-файла и проверьте сборку до применения. Проверка и сборка QEMU-варианта VM:
+Для VM укажи `.#vm`. `nix flake update` меняет lock-файл, но не устанавливает систему; просматривай diff перед применением.
 
-```bash
-nix flake check
-nixos-rebuild build-vm --flake .#vm
-```
-
-Очистка удаляет старые поколения и уменьшает доступность отката. Запускайте её только после проверки системы:
-
-```bash
-sudo nix-collect-garbage -d
-nix-collect-garbage -d
-```
-
-## Откат
-
-Вернитесь к предыдущему поколению работающей системы:
+Вернуться на предыдущее активированное поколение:
 
 ```bash
 sudo nixos-rebuild switch --rollback
 ```
 
-Просмотрите поколения и выберите нужное в меню systemd-boot при загрузке:
+## Диагностика
 
-```bash
-sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
-```
+**Не удаётся войти.** До настройки Agenix попробуй `cowsha` / `changeme`. После перехода на Agenix проверь recipient, identity в `/etc/age/identity.key` и наличие `secrets/user_password.age`.
 
-Очистка старых поколений удаляет точки отката.
-
-## Траблшутинг
-
-### Что делать, если что-то пошло не так
-
-**Disko выбрал не тот диск.** Не запускайте разметку. Проверьте модель, размер и путь: ThinkPad использует `/dev/nvme0n1`, VM — `/dev/sda`.
-
-```bash
-lsblk -o NAME,SIZE,MODEL,TYPE,MOUNTPOINTS
-```
-
-**VMware показывает чёрный экран или устройства не работают.** Убедитесь, что система запущена в VMware, а не QEMU. Проверьте VMware guest tools, QXL, modesetting и VMware video driver; QEMU-вариант собирается отдельно.
-
-**Не удаётся войти или запустить рабочий стол.** Перейдите на TTY сочетанием `Ctrl`+`Alt`+`F2` и проверьте журналы greetd и Noctalia. Для VM используйте `cowsha` / `changeme` только локально; для ThinkPad проверьте Agenix recipient, файл секрета и `age.identityPaths`.
+**Не запускается экран или рабочий стол.** Перейди на TTY через `Ctrl`+`Alt`+`F2` и проверь службы:
 
 ```bash
 sudo journalctl -b -u greetd.service
 journalctl --user -b -u noctalia.service
 ```
 
-Если вход недоступен, загрузитесь с ISO, смонтируйте систему и EFI-раздел в `/mnt` по схеме Disko нужного профиля, затем войдите в установленную систему. Не запускайте Disko повторно.
+**VM показывает чёрный экран.** Проверь 3D-ускорение VMware. `nixos-rebuild build-vm` создаёт QEMU-вариант и не проверяет VMware-драйверы.
+
+## Справка
+
+### QEMU-тест
+
+На Linux-хосте собери VM и запусти напечатанный исполняемый файл:
 
 ```bash
-sudo nixos-enter --root /mnt
+nixos-rebuild build-vm --flake .#vm
+find result/bin -maxdepth 1 -type f -executable -name 'run-*-vm' -print
 ```
 
-**Flake не загружает input или нет сети.** Проверьте NAT и подключение сетевого адаптера, затем обновите lock-файл и проверьте Flake. Если ошибка касается Agenix, проверьте его запись в `flake.lock`.
+### Безопасность и ограничения
 
-```bash
-nix flake lock
-nix flake check
-```
+- ThinkPad Disko фиксирует целевой NVMe; `extraArgs = [ "-f" ]` принудительно форматирует его.
+- Шифрование диска не включено. Agenix защищает секрет в Git, но не данные на украденном незашифрованном диске.
+- VM открывает SSH на порту 22 с парольной аутентификацией. Используй её только в NAT без проброса портов.
+- Оба профиля сейчас используют hostname `tartarus`; при одновременной работе задай им разные имена в `common.nix` и host-модулях.
+- `common.nix` содержит общие службы и настройки. ThinkPad-приложения находятся в `modules/features/desktop-apps.nix`; домашние программы и тему см. в `modules/features/home.nix` и `modules/features/stylix.nix`.

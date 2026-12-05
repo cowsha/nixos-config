@@ -1,7 +1,5 @@
 { lib, pkgs, user, ... }: {
   # Специфичные настройки ВМ для тестов в QEMU
-  # Временный пароль для первого входа в VM. После настройки agenix заменить на hashedPasswordFile.
-  users.users.${user}.initialPassword = "changeme";
 
   virtualisation.vmware.guest.enable = true;
   services.xserver.videoDrivers = [ "qxl" "modesetting" "vmware" ];
