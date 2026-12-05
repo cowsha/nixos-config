@@ -1,136 +1,118 @@
 # AGENTS.md
 
-Документ описывает архитектуру репозитория для ИИ-ассистентов и последующих рефакторингов.
+Архитектурная карта и рабочие правила для разработчиков и AI-агентов. Документация описывает фактическое состояние файлов, включая известные ограничения; она не заменяет проверку Nix-модулей.
 
 ## Назначение
 
-Репозиторий — NixOS flake для Lenovo ThinkPad E495 (AMD Ryzen) и VM в VMware.
-Цель: простая сборка, минимальная нагрузка на SSD и отказоустойчивая desktop-среда.
+Flake поддерживает два профиля NixOS на `x86_64-linux`: ThinkPad E495 с AMD Ryzen и отдельный `vm` профиль для гостевой системы/тестирования. Общее находится в корневом `common.nix`, специфичное для хоста — в `hosts/`, а подключаемые функции — в `modules/features/`.
 
-## Архитектура
+## Карта репозитория
 
-Корень содержит общую конфигурацию и flake. Host- и feature-модули строго разнесены по папкам.
+- `.devcontainer/devcontainer.json` — Codespaces image, Nix и desktop-lite features, порт и расширения VS Code. Nix-feature объявлен, но его наличие в окружении нужно проверять командой `nix --version`.
+- `.gitignore` — пользовательские runtime-конфиги, swap-файлы и `secrets/*.yaml`; последнее правило осталось от SOPS и не игнорирует зашифрованные `.age` файлы.
+- `README.md` — установка, обслуживание, пароль, тема, откат и troubleshooting для пользователей.
+- `AGENTS.md` — эта карта, ограничения, правила изменения архитектуры и проверки.
+- `assets/wallpaper.png` — исходное изображение для Stylix и Noctalia. Текущий файл очень маленький placeholder, не полноценные обои.
+- `secrets/.gitkeep` — сохраняет пустую папку секретов в Git. Реальных секретов сейчас нет.
+- `flake.nix` — Flake inputs, публичные `nixosModules`, две `nixosConfigurations`, общая переменная `user = "cowsha"` и Home Manager конфигурация.
+- `flake.lock` — закреплённые версии Flake inputs. На момент аудита он не синхронизирован с `flake.nix`: содержит старую запись `sops-nix`, но не содержит `agenix`.
+- `common.nix` — Agenix module import, загрузчик, сеть, локаль, PipeWire, Fish, порталы, Nix GC, учётная запись, Podman, DBus, GVFS, zram, TRIM, Btrfs scrub, greetd и системное состояние `24.11`.
+- `hosts/thinkpad/default.nix` — redistributable firmware, AMD microcode, TLP и `GSK_RENDERER`.
+- `hosts/thinkpad/disko.nix` — GPT-разметка `/dev/nvme0n1`: EFI 512 МБ и Btrfs root с `@`, `@home`, `@nix`.
+- `hosts/thinkpad/hardware.nix` — модуль ядра `kvm-amd`.
+- `hosts/vm/default.nix` — VMware guest option, QXL/modesetting/VMware video drivers, QEMU `vmVariant` (4 ГиБ, 2 CPU), SSH, порт 22 и переменные графики.
+- `hosts/vm/disko.nix` — GPT-разметка `/dev/sda`: EFI 256 МБ и Btrfs root с `@`, `@home`, `@nix`.
+- `hosts/vm/hardware.nix` — redistributable firmware.
+- `modules/features/desktop-apps.nix` — системные ThinkPad-приложения и Thunar с плагинами; подключается только к `thinkpad`.
+- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
+- `modules/features/noctalia.nix` — Noctalia NixOS-модуль и recommended services.
+- `modules/features/stylix.nix` — Stylix NixOS-модуль, общий Stylix Home Manager module и базовая Gruvbox Dark Hard палитра, шрифты, курсор и wallpaper.
+- `modules/features/umbriel.nix` — Umbriel NixOS-модуль и его системное включение.
 
-- `flake.nix`: inputs, `nixosModules` и `nixosConfigurations`.
-- `common.nix`: системные настройки для всех hosts.
-- `modules/features/umbriel.nix`: включение Umbriel.
-- `modules/features/noctalia.nix`: включение Noctalia и рекомендованных services.
-- `modules/features/home.nix`: настройки Home Manager, Umbriel и Noctalia.
-- `modules/features/stylix.nix`: системная тема Stylix и передача её Home Manager.
-- `modules/features/desktop-apps.nix`: приложения, устанавливаемые только на ThinkPad.
-- `assets/`: обои и ресурсы темы.
-- `secrets/`: зашифрованные файлы Agenix; пустая папка не влияет на сборку.
-- `hosts/thinkpad`: ThinkPad hardware и Disko.
-- `hosts/vm`: VMware VM, hardware и Disko.
+## Как связаны Flake и модули
 
-`flake.nix` регистрирует эти модули через `nixosModules` и подключает их в конфигурации `thinkpad` и `vm`.
+`flake.nix` объявляет inputs для nixpkgs unstable, Disko, Agenix, Home Manager, Stylix, nixos-hardware, Umbriel и Noctalia. Disko и Home Manager следуют за корневым `nixpkgs`. Cachix substituters и их публичные ключи указаны в `nixConfig` для Umbriel и Noctalia.
 
-## Desktop stack
+Атрибут `nixosModules` присваивает локальным файлам понятные имена. В `nixosConfigurations.vm` подключаются common, Umbriel, Noctalia, VM Disko/hardware, system Stylix, Home Manager и `hosts/vm/default.nix`. В `thinkpad` подключены аналогичные общие модули, ThinkPad Disko/hardware, nixos-hardware профиль E495 и `desktop-apps`. Оба хоста передают `inputs` и `user` через `specialArgs`, а Home Manager получает `username` через `extraSpecialArgs`.
 
-Активный Wayland-композитор — Umbriel. Niri полностью удалён вместе с конфигурацией и legacy-пакетами.
+`modules/features/home.nix` является Home Manager-модулем, который импортируется внутрь `home-manager.users.${user}`; не подключать его как обычный system module. `stylix.nix` передаёт Stylix Home Manager через `home-manager.sharedModules`, поэтому домашний модуль может читать `config.lib.stylix.colors` для палитры Noctalia.
 
-Noctalia предоставляет панель, уведомления и лаунчер. Конфигурация Umbriel запускает Noctalia через `general.autostart`.
+`homeConfigurations.${user}` в `flake.nix` — отдельная конфигурация для standalone Home Manager. Она не является ни `thinkpad`, ни `vm` и не применяет системные настройки NixOS.
 
-Пакеты старого стека не должны возвращаться в `common.nix`:
+## Архитектурные решения
 
-- `ironbar`
-- `fuzzel`
-- `mako`
-- `swaybg`
-- `swaylock`
+**Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; desktop ID задаётся как `umbriel`.
 
-Desktop ID для сессии: `umbriel`.
+**Stylix.** Системная тема объявлена отдельно в `stylix.nix`, а Noctalia palette в `home.nix` строится из Base16 цветов Stylix. Отображение использует только тёмный набор ролей. В том же Home Manager модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
 
-## Почему нет LUKS
+**Без LUKS.** Шифрование диска не включено: приоритетом были простая установка и восстановление, а также отсутствие дополнительной сложности. Это осознанное снижение защиты данных при физическом доступе к диску; если профиль шифрования появится, он должен быть отдельным и явно описанным.
 
-LUKS удалён сознательно:
+**zram и Btrfs.** Оба хоста включают zram, TRIM и Btrfs scrub. Btrfs использует `compress=zstd:3` и `noatime`; отдельного swapfile subvolume нет. Это настройки ресурса/накопителя, а не замена резервным копиям.
 
-- быстрый и простой тест VM;
-- меньше сложности восстановления;
-- меньше области слияния и записи под шифрованием;
-- приоритет простоты для dotfiles-конфигурации.
+**Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
 
-Если в будущем понадобится шифрование, оно должно быть отдельным профилем и явно задокументировано.
+**Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. В файле сейчас не задан ни пароль, ни `hashedPasswordFile`; поэтому обычная аутентификация `cowsha` не готова. Не добавлять тестовые пароли или открытые секреты.
 
-## Диски
+**Старый desktop stack.** Niri, ironbar, fuzzel, mako, swaybg и swaylock ранее использовались/обсуждались, но в текущих подключённых модулях отсутствуют. Это историческая справка, не рекомендация к изменению архитектуры.
 
-ThinkPad использует `/dev/nvme0n1` и GPT:
+## greetd и диагностика сессии
 
-- EFI: 512 МБ;
-- root Btrfs;
-- subvolumes `@`, `@home`, `@nix`;
-- `compress=zstd:3`;
-- `noatime`.
+`common.nix` включает `services.greetd` и задаёт `default_session.command = "umbriel --cmd umbriel"`, `default_session.user = "greeter"`. Фактически greetd запускает эту команду от системного пользователя `greeter`; в конфигурации не задан `tuigreet`, иной login manager или `initial_session` для `cowsha`. Поэтому текущая команда напрямую стартует Umbriel, но не предоставляет интерактивного ввода пользователя и пароля. Не описывать это как настроенный вход или auto-login `cowsha`.
 
-VM использует упрощённую разметку `/dev/sda` без шифрования.
+Если требуется обычная сессия, явно добавьте интерактивный greetd frontend (например, tuigreet) и передайте ему команду запуска Umbriel; одновременно задайте пароль пользователя декларативно или через Agenix. Не меняйте конфигурацию greetd автоматически в рамках документационной задачи.
 
-Оба hosts используют zram. Disko больше не создаёт swapfile-сабволюмы.
+Диагностика: перейти на TTY через `Ctrl`+`Alt`+`F2`, проверить `systemctl status greetd` и `sudo journalctl -b -u greetd.service`. Ошибки Noctalia из пользовательской systemd-сессии смотреть через `journalctl --user -b -u noctalia.service`. Проверять фактический process user и environment, а не предполагать, что процесс greeter принадлежит `cowsha`.
 
-## SSD и отказоустойчивость
+## Пользователи, пароль и Agenix
 
-- `zramSwap.enable = true`.
-- `services.fstrim.enable = true`.
-- `services.btrfs.autoScrub.enable = true`.
-- `boot.loader.systemd-boot.enable = true`.
-- disk Btrfs использует zstd compression и noatime.
+Agenix подключён через `inputs.agenix.nixosModules.default` в `common.nix`. `age.secrets` сейчас пуст; заготовка закомментирована, поэтому сборка не зависит от отсутствующих файлов. `secrets.nix`, `.age` файлы и identity keys в репозитории отсутствуют. В `.gitignore` исключены `secrets/*.yaml`, но `.age` намеренно может быть tracked.
 
-Эти настройки снижают запись и упрощают откат системы, но не заменяют резервное копирование.
+Нельзя коммитить открытые пароли, password hashes, приватные age/SSH keys, расшифрованные секреты, token-файлы и содержимое runtime-конфигов, если они содержат credentials. Публичный age recipient допустим; приватный identity key — нет. Секреты, однажды попавшие в публичную историю, нужно считать раскрытыми и ротировать, даже если коммит переписан.
 
-## Пользователи и Agenix
+Первый секрет (пример — хэш пароля, а не пароль в открытом виде):
 
-`users.mutableUsers = false`. Пароль по умолчанию не задаётся; не добавлять тестовые
-пароли или незашифрованные секреты.
+1. Получить/создать age identity вне репозитория и сохранить приватный ключ в защищённом месте. Добавить публичный recipient в новый `secrets.nix` по формату Agenix; включать только машины/администраторов, которым действительно нужно расшифрование.
+2. Создать plaintext с хэшем пароля через `mkpasswd -m yescrypt`. Зашифровать файл из корня репозитория командой `nix run github:ryantm/agenix -- -e secrets/user_password.age`. Не выводить plaintext в shell history и не добавлять его в Git.
+3. В `common.nix` объявить `age.secrets.user_password.file = ./secrets/user_password.age` и `neededForUsers = true`; настроить `users.users.${user}.hashedPasswordFile = config.age.secrets.user_password.path`. Для ссылки на `config` добавить аргумент `config` к функции модуля. Эта конфигурация сейчас отсутствует и не должна описываться как уже рабочая.
+4. Убедиться, что целевой хост имеет приватную identity, соответствующую recipient, до активации секрета. Agenix не создаёт identity автоматически и не хранит приватный ключ.
+5. Проверить новую конфигурацию `nix flake check`, применить её и проверить наличие/владельца расшифрованного файла в `/run/agenix` без чтения содержимого в логи.
 
-Agenix подключён, но `age.secrets` остаётся пустым до появления зашифрованных файлов.
-Пути к отсутствующим секретам нельзя объявлять активными, иначе сборка будет от них
-зависеть.
+Для смены пароля при immutable users обновляют хэш в зашифрованном файле, повторно шифруют и применяют систему. Не полагаться на один `passwd`: состояние может быть перезаписано следующей активацией.
 
-## VM
+## Карта хостов и известные ограничения
 
-VM-конфигурация включает:
+**ThinkPad.** `hosts/thinkpad/disko.nix` фиксирует `/dev/nvme0n1`, EFI 512 МБ и Btrfs subvolumes `@`, `@home`, `@nix`; `extraArgs = [ "-f" ]` делает Disko разрушительным для выбранного диска. `default.nix` включает AMD microcode, firmware, TLP; `hardware.nix` добавляет `kvm-amd`. `desktop-apps.nix` подключён только здесь.
 
-- VMware guest integration;
-- драйверы `vmware`, `qxl`, `modesetting`;
-- 2 CPU;
-- 4 ГБ RAM;
-- SSH для локальной отладки;
-- без nixos-hardware профиля ThinkPad;
-- без LUKS.
+**VM.** `hosts/vm/disko.nix` фиксирует `/dev/sda`, EFI 256 МБ и аналогичные Btrfs subvolumes. `default.nix` одновременно объявляет VMware guest integration/drivers и `virtualisation.vmVariant` с `qemu.options = [ "-vga qxl" ]`, 2 CPU и 4 ГиБ RAM. `nixos-rebuild build-vm` создаёт QEMU VM; наличие VMware tools не превращает этот результат в VMware VM. Рассматривать это как ограничение профиля, не обещать оба runtime пути одинаково проверенными.
 
-## ThinkPad
+В VM SSH включён на TCP/22, `PermitRootLogin = "yes"` и `PasswordAuthentication = true`. Это опасно для недоверенной сети; при публикации VM требуется ограничить сеть и пересмотреть root/password authentication. Общая конфигурация при этом не задаёт пароли.
 
-ThinkPad-модуль:
+**Общие параметры.** `common.nix` задаёт `networking.hostName = "tartarus"` для обоих профилей; две одновременно запущенные системы могут конфликтовать в сети. `system.stateVersion` и `home.stateVersion` — `24.11`; менять их только как отдельную миграцию после изучения документации NixOS/Home Manager.
 
-- AMD KVM: `kvm-amd`;
-- AMD microcode;
-- redistributable firmware;
-- TLP;
-- NVMe Disko;
-- без VMware guest.
+`modules/features/home.nix` применяется к обоим профилям, в том числе включает клавишу Umbriel для запуска `kitty`. Но `kitty` находится в ThinkPad-only `desktop-apps.nix`, поэтому эта клавиша может не работать в VM. Домашние программы Home Manager всё ещё устанавливаются для обоих профилей; VM не означает полностью минимальный Home Manager.
 
-## Контейнеры
+`assets/wallpaper.png` является входом Stylix и Noctalia, но текущий бинарник очень маленький и визуально выглядит как placeholder. `flake.lock` содержит старый `sops-nix` node и не закрепляет новый input Agenix; Nix не установлен в проверявшемся Codespace, поэтому синхронизация lock и вычисление конфигураций не были подтверждены. После появления Nix выполните `nix flake lock`, проверьте diff и запустите проверки.
 
-Используется Podman. Docker-группа не является стандартной частью общей конфигурации.
+## Добавление хоста или модуля
 
-## Flake inputs
+Новый feature-модуль размещать в `modules/features/`, а аппаратные, дисковые и host-specific настройки — в отдельном `hosts/<name>/`. Не смешивать Disko с аппаратной конфигурацией или приложениями.
 
-- `nixpkgs/nixos-unstable`
-- `disko`
-- `agenix`
-- `home-manager`
-- `stylix`
-- `nixos-hardware`
-- `umbriel`
-- `noctalia`
+1. Создать минимальный NixOS module с аргументами только для нужных `pkgs`, `lib`, `inputs`, `user` и т.д.
+2. Зарегистрировать его в `nixosModules` в `flake.nix` и подключить только в нужной `nixosConfigurations.<name>.modules`.
+3. Для нового хоста определить system architecture, `specialArgs`, Disko module и host default module. Проверить диск, boot firmware, hardware modules, пользовательский вход и security options.
+4. Home Manager-модули подключать внутри `home-manager.users.${user}.imports`, не как NixOS system modules. Новые inputs добавлять в `flake.nix`, задавать `follows = "nixpkgs"` где требуется, затем обновлять `flake.lock`.
+5. Обновить README/AGENTS и проверить `nix flake check`, а для VM — `nixos-rebuild build-vm --flake .#vm`.
 
-Для скорости используются Cachix-подстановщики Umbriel и Noctalia.
+Не дублировать общие опции в host-модулях без причины; избегать добавления тяжёлых desktop apps в `common.nix`, если они нужны только ThinkPad.
 
-## Проверка перед коммитом
+## Проверки
+
+Из корня репозитория, после синхронизации Flake lock:
 
 ```bash
 nix flake check
 nixos-rebuild build-vm --flake .#vm
-nix-collect-garbage -d
+git diff --check
 ```
 
-Если Nix недоступен в Codespaces, сначала выполнить rebuild devcontainer с feature Nix. Не коммитить синтаксически непроверенный flake.
+Не запускать `nix-collect-garbage -d` как тест сборки: команда удаляет старые поколения/неиспользуемые store paths и уменьшает доступность отката. Nix-конфигурацию не коммитить как проверенную, если Nix parser/evaluator недоступен; отметить непроверенный статус и причину.
