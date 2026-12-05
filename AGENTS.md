@@ -15,8 +15,11 @@
 - `common.nix`: системные настройки для всех hosts.
 - `modules/features/umbriel.nix`: включение Umbriel.
 - `modules/features/noctalia.nix`: включение Noctalia и рекомендованных services.
-- `modules/features/home.nix`: Home Manager, Umbriel, Noctalia и Stylix.
-- `modules/features/noctalia.json`: базовая декларативная тема Noctalia.
+- `modules/features/home.nix`: настройки Home Manager, Umbriel и Noctalia.
+- `modules/features/stylix.nix`: системная тема Stylix и передача её Home Manager.
+- `modules/features/desktop-apps.nix`: приложения, устанавливаемые только на ThinkPad.
+- `assets/`: обои и ресурсы темы.
+- `secrets/`: зашифрованные файлы Agenix; пустая папка не влияет на сборку.
 - `hosts/thinkpad`: ThinkPad hardware и Disko.
 - `hosts/vm`: VMware VM, hardware и Disko.
 
@@ -73,13 +76,14 @@ VM использует упрощённую разметку `/dev/sda` без 
 
 Эти настройки снижают запись и упрощают откат системы, но не заменяют резервное копирование.
 
-## Пользователи и SOPS
+## Пользователи и Agenix
 
-`users.mutableUsers = true`.
+`users.mutableUsers = false`. Пароль по умолчанию не задаётся; не добавлять тестовые
+пароли или незашифрованные секреты.
 
-Тестовый пароль по умолчанию: `initialPassword = "changeme"`. Это временная мера и требует смены в реальной установке.
-
-`hashedPasswordFile` не объявляется в обязательной конфигурации. SOPS остаётся опциональным и не должен ломать оценку и сборку flake без секрета.
+Agenix подключён, но `age.secrets` остаётся пустым до появления зашифрованных файлов.
+Пути к отсутствующим секретам нельзя объявлять активными, иначе сборка будет от них
+зависеть.
 
 ## VM
 
@@ -112,7 +116,7 @@ ThinkPad-модуль:
 
 - `nixpkgs/nixos-unstable`
 - `disko`
-- `sops-nix`
+- `agenix`
 - `home-manager`
 - `stylix`
 - `nixos-hardware`

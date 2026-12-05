@@ -7,7 +7,8 @@ Flake-based конфигурация NixOS для Lenovo ThinkPad E495 с AMD Ry
 - Wayland-композитор Umbriel.
 - Desktop shell Noctalia для панели, лаунчера и уведомлений.
 - Home Manager + Stylix.
-- Fish, Kitty, Firefox и базовые Wayland-утилиты.
+- Fish и базовые Wayland-утилиты.
+- Приложения и файловый менеджер устанавливаются только на ThinkPad.
 - Podman вместо Docker.
 - Btrfs с `noatime` и `compress=zstd:3`.
 - zram для снижения записи на SSD.
@@ -22,14 +23,18 @@ LUKS намеренно не используется: приоритет — п
 nixos-dotfiles/
 ├── flake.nix
 ├── common.nix
-├── .sops.yaml
 ├── README.md
 ├── AGENTS.md
+├── assets/
+│   └── wallpaper.png
+├── secrets/
+│   └── .gitkeep
 ├── modules/features/
 │   ├── home.nix
 │   ├── umbriel.nix
 │   ├── noctalia.nix
-│   └── noctalia.json
+│   ├── stylix.nix
+│   └── desktop-apps.nix
 └── hosts/
     ├── thinkpad/
     │   ├── default.nix
@@ -96,9 +101,11 @@ nix-collect-garbage -d
 sudo nix-collect-garbage -d
 ```
 
-## Пароль и SOPS
+## Пользователь и секреты
 
-Для сборок без production-секретов система использует временный пароль `changeme`.
-Это допустимо только для тестового окружения: смените пароль сразу после входа.
+`users.mutableUsers = false`; пароль по умолчанию не задаётся, поэтому вход по паролю
+не включён до добавления собственного хэша. Не помещайте пароли или приватные ключи
+в открытом виде в репозиторий.
 
-SOPS-файл при отсутствии не объявляется как обязательная зависимость сборки. Если он восстановлен, не коммитьте расшифрованные данные или приватные ключи.
+Agenix подключён как необязательная основа для будущих секретов. Пока зашифрованные
+файлы не объявлены, сборка не требует ключей или файлов секретов.

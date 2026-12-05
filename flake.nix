@@ -14,7 +14,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
-    sops-nix.url = "github:Mic92/sops-nix";
+    agenix.url = "github:ryantm/agenix";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     stylix.url = "github:danth/stylix";
@@ -34,6 +34,8 @@
       umbriel = ./modules/features/umbriel.nix;
       noctalia = ./modules/features/noctalia.nix;
       home-config = ./modules/features/home.nix;
+      stylix = ./modules/features/stylix.nix;
+      desktop-apps = ./modules/features/desktop-apps.nix;
       thinkpad-hardware = ./hosts/thinkpad/hardware.nix;
       thinkpad-disko = ./hosts/thinkpad/disko.nix;
       vm-hardware = ./hosts/vm/hardware.nix;
@@ -54,8 +56,7 @@
           self.nixosModules.vm-hardware
           disko.nixosModules.disko
           ./hosts/vm/default.nix
-          inputs.sops-nix.nixosModules.sops
-          stylix.nixosModules.stylix
+          self.nixosModules.stylix
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
@@ -64,7 +65,6 @@
             home-manager.users.${user} = {
               imports = [ 
                 self.nixosModules.home-config
-                stylix.homeManagerModules.stylix 
               ];
             };
           })
@@ -81,11 +81,11 @@
           self.nixosModules.noctalia
           self.nixosModules.thinkpad-disko
           self.nixosModules.thinkpad-hardware
+          self.nixosModules.desktop-apps
           inputs.nixos-hardware.nixosModules.lenovo-thinkpad-e495
           disko.nixosModules.disko
           ./hosts/thinkpad/default.nix
-          inputs.sops-nix.nixosModules.sops
-          stylix.nixosModules.stylix
+          self.nixosModules.stylix
           home-manager.nixosModules.home-manager
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
@@ -94,7 +94,6 @@
             home-manager.users.${user} = {
               imports = [ 
                 self.nixosModules.home-config
-                stylix.homeManagerModules.stylix 
               ];
             };
           })

@@ -1,9 +1,7 @@
-{ pkgs, lib, user, ... }:
-let
-  secretsFile = ./secrets/secrets.yaml;
-  hasSecrets = builtins.pathExists secretsFile;
-in
+{ pkgs, user, inputs, ... }:
 {
+  imports = [ inputs.agenix.nixosModules.default ];
+
   # 1. Загрузчик и ядро
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "max";
@@ -40,45 +38,6 @@ in
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   # 5. Пакеты (Общие для всех машин)
-  environment.systemPackages = with pkgs;
-  [
-    # Интерфейс и оболочка
-    xdg-desktop-portal-gtk
-    glib             # для gsettings и работы портала
-    nwg-look
-
-    # Терминалы и редакторы
-    kitty
-    neovim
-
-    # Софт
-    legcord       # Дискорд клиент
-    firefox
-    file-roller   # Менеджер архивов
-    sops	  # Секреты
-
-    # Утилиты
-    btop          # Мониторинг
-    brightnessctl # Яркость
-    playerctl     # Медиа-клавиши
-    clipse        # Менеджер буфера обмена
-    wl-clipboard  # Инструменты Wayland для буфера
-    ripgrep       # Замена grep
-    fd            # Замена find
-    pavucontrol   # Микшер
-    cava          # Визуализатор
-
-    # Скриншоты
-    grim
-    slurp
-
-    # Поддержка превью в файловом менеджере
-    ffmpegthumbnailer # Для видео
-    poppler           # Для PDF
-    freetype          # Для шрифтов
-    libgsf            # Для ODF/Office документов
-  ];
-
   # Системные модули программ
   programs.fish.enable = true;
   programs.zoxide.enable = true;
@@ -92,16 +51,6 @@ in
   extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 };
 
-  # Настройка Thunar и плагинов
-  programs.thunar = {
-    enable = true;
-    plugins = with pkgs; [
-      thunar-archive-plugin # Связь с file-roller
-      thunar-volman         # Управление флешками
-      thunar-vcs-plugin     # Интеграция Git (эмблемы и меню)
-    ];
-  };
-
   # 6. Настройки Nix и оптимизация системы 
   nix.settings.auto-optimise-store = true;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -114,18 +63,15 @@ in
     options = "--delete-older-than 7d";
   };
   
-  # Настройка SOPS
-  sops = {
-    defaultSopsFormat = "yaml";
-    # Использование системного ключа SSH для расшифровки
-    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-  } // lib.optionalAttrs hasSecrets {
-    defaultSopsFile = secretsFile;
-    secrets.user_password.neededForUsers = true;
+  age.secrets = {
+    # user_password = {
+    #   file = ./secrets/user_password.age;
+    #   owner = user;
+    # };
   };
 
   # 7. Настройка пользователя
-  users.mutableUsers = true;
+  users.mutableUsers = false;
   _module.args.username = user;
   users.users.${user} = {
     isNormalUser = true;
@@ -140,7 +86,6 @@ in
       "libvirtd"        # Виртуализация 
       "podman"          # Контейнеры
     ];
-    initialPassword = "changeme";
   };
 
   virtualisation.podman.enable = true;

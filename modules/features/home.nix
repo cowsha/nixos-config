@@ -1,4 +1,7 @@
 { pkgs, username, config, inputs, ... }:
+let
+  colors = config.lib.stylix.colors;
+in
 {
   imports = [
     inputs.umbriel.homeModules.default
@@ -9,39 +12,7 @@
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
 
-  # Стилизация Stylix 
-  stylix = {
-    enable = true;
-    autoEnable = true;
-    polarity = "dark";
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
-    image = ../../wallpaper.png;
-    
-  # Курсор
-    cursor = {
-      package = pkgs.capitaine-cursors;
-      name = "capitaine-cursors";
-      size = 24;
-    };
-
-  # Шрифт
-    fonts = {
-      monospace = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font";
-      };
-      # Не используй здесь config.stylix, пиши пакет и имя явно
-      serif = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font";
-      };
-      sansSerif = {
-        package = pkgs.nerd-fonts.jetbrains-mono;
-        name = "JetBrainsMono Nerd Font";
-      };
-      sizes = { applications = 12; terminal = 11; };
-    };
-  };
+  stylix.enable = true;
 
   # Переменные окружения и пакеты
   home.sessionVariables = {
@@ -69,15 +40,64 @@
     enable = true;
     systemd.enable = true;
     extraPackages = [ pkgs.wl-clipboard pkgs.grim pkgs.slurp ];
+    customPalettes.Stylix = {
+      version = 2;
+      dark = {
+        primary = "#${colors.base0D}";
+        on_primary = "#${colors.base00}";
+        secondary = "#${colors.base0C}";
+        on_secondary = "#${colors.base00}";
+        tertiary = "#${colors.base0E}";
+        on_tertiary = "#${colors.base00}";
+        error = "#${colors.base08}";
+        on_error = "#${colors.base00}";
+        surface = "#${colors.base00}";
+        on_surface = "#${colors.base05}";
+        surface_container = "#${colors.base01}";
+        on_surface_variant = "#${colors.base04}";
+        outline_variant = "#${colors.base03}";
+        shadow = "#${colors.base00}";
+        hover = "#${colors.base02}";
+        on_hover = "#${colors.base05}";
+        terminal = {
+          background = "#${colors.base00}";
+          foreground = "#${colors.base05}";
+          cursor = "#${colors.base05}";
+          cursor_text = "#${colors.base00}";
+          selection_bg = "#${colors.base02}";
+          selection_fg = "#${colors.base05}";
+          normal = {
+            black = "#${colors.base00}";
+            red = "#${colors.base08}";
+            green = "#${colors.base0B}";
+            yellow = "#${colors.base0A}";
+            blue = "#${colors.base0D}";
+            magenta = "#${colors.base0E}";
+            cyan = "#${colors.base0C}";
+            white = "#${colors.base05}";
+          };
+          bright = {
+            black = "#${colors.base03}";
+            red = "#${colors.base08}";
+            green = "#${colors.base0B}";
+            yellow = "#${colors.base0A}";
+            blue = "#${colors.base0D}";
+            magenta = "#${colors.base0E}";
+            cyan = "#${colors.base0C}";
+            white = "#${colors.base07}";
+          };
+        };
+      };
+    };
     settings = {
       theme = {
         mode = "dark";
-        source = "builtin";
-        builtin = "Catppuccin";
+        source = "custom";
+        custom_palette = "Stylix";
       };
       wallpaper = {
         enabled = true;
-        default.path = "${../../wallpaper.png}";
+        default.path = "${../../assets/wallpaper.png}";
       };
     };
   };
