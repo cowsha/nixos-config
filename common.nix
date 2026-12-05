@@ -73,6 +73,7 @@
   # 7. Настройка пользователя
   users.mutableUsers = false;
   _module.args.username = user;
+  # Пароль настраивается через agenix. См. README.md, раздел "Первый вход и настройка пароля".
   users.users.${user} = {
     isNormalUser = true;
     shell = pkgs.fish; 	#Fish shell
