@@ -3,6 +3,8 @@ result
 *.swp
 *~
 .direnv/
+result
+result-*
 /systemd/
 /fontconfig/
 /environment.d/

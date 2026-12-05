@@ -33,9 +33,9 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 `flake.nix` объявляет inputs для nixpkgs unstable, Disko, Agenix, Home Manager, Stylix, nixos-hardware, Umbriel и Noctalia. Disko и Home Manager следуют за корневым `nixpkgs`. Cachix substituters и их публичные ключи указаны в `nixConfig` для Umbriel и Noctalia.
 
-Атрибут `nixosModules` присваивает локальным файлам понятные имена. В `nixosConfigurations.vm` подключаются common, Umbriel, Noctalia, VM Disko/hardware, system Stylix, Home Manager и `hosts/vm/default.nix`. В `thinkpad` подключены аналогичные общие модули, ThinkPad Disko/hardware, nixos-hardware профиль E495 и `desktop-apps`. Оба хоста передают `inputs` и `user` через `specialArgs`, а Home Manager получает `username` через `extraSpecialArgs`.
+Атрибут `nixosModules` присваивает локальным файлам понятные имена. В `nixosConfigurations.vm` подключаются common, Umbriel, Noctalia, VM Disko/hardware, system Stylix, Home Manager и `hosts/vm/default.nix`. В `thinkpad` подключены аналогичные общие модули, ThinkPad Disko/hardware, nixos-hardware профиль E495 и `desktop-apps`. Оба хоста передают `inputs` и `user` через `specialArgs`, а Home Manager получает `username` и `inputs` через `extraSpecialArgs`.
 
-`modules/features/home.nix` является Home Manager-модулем, который импортируется внутрь `home-manager.users.${user}`; не подключать его как обычный system module. `stylix.nix` передаёт Stylix Home Manager через `home-manager.sharedModules`, поэтому домашний модуль может читать `config.lib.stylix.colors` для палитры Noctalia.
+`modules/features/home.nix` является Home Manager-модулем, который импортируется внутрь `home-manager.users.${user}`; не подключать его как обычный system module. NixOS-модуль Stylix автоматически импортирует Home Manager-модуль через `stylix.homeManagerIntegration.autoImport`; не добавлять тот же Stylix-модуль вручную в `home-manager.sharedModules`. Домашний модуль может читать `config.lib.stylix.colors` для палитры Noctalia.
 
 `homeConfigurations.${user}` в `flake.nix` — отдельная конфигурация для standalone Home Manager. Она не является ни `thinkpad`, ни `vm` и не применяет системные настройки NixOS.
 
@@ -47,7 +47,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Без LUKS.** Шифрование диска не включено: приоритетом были простая установка и восстановление, а также отсутствие дополнительной сложности. Это осознанное снижение защиты данных при физическом доступе к диску; если профиль шифрования появится, он должен быть отдельным и явно описанным.
 
-**zram и Btrfs.** Оба хоста включают zram, TRIM и Btrfs scrub. Btrfs использует `compress=zstd:3` и `noatime`; отдельного swapfile subvolume нет. Это настройки ресурса/накопителя, а не замена резервным копиям.
+**zram и Btrfs.** Оба установленных хоста включают zram, TRIM и Btrfs scrub. QEMU `virtualisation.vmVariant` не использует Btrfs и отключает scrub только для этой тестовой сборки. Btrfs использует `compress=zstd:3` и `noatime`; отдельного swapfile subvolume нет. Это настройки ресурса/накопителя, а не замена резервным копиям.
 
 **Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
 
@@ -97,7 +97,7 @@ Agenix подключён через `inputs.agenix.nixosModules.default` в `co
 
 `modules/features/home.nix` применяется к обоим профилям, в том числе включает клавишу Umbriel для запуска `kitty`. Но `kitty` находится в ThinkPad-only `desktop-apps.nix`, поэтому эта клавиша может не работать в VM. Домашние программы Home Manager всё ещё устанавливаются для обоих профилей; VM не означает полностью минимальный Home Manager.
 
-`assets/wallpaper.png` является входом Stylix и Noctalia, но текущий бинарник очень маленький и визуально выглядит как placeholder. `flake.lock` содержит старый `sops-nix` node и не закрепляет новый input Agenix; Nix не установлен в проверявшемся Codespace, поэтому синхронизация lock и вычисление конфигураций не были подтверждены. После появления Nix выполните `nix flake lock`, проверьте diff и запустите проверки.
+`assets/wallpaper.png` является входом Stylix и Noctalia, но текущий бинарник очень маленький и визуально выглядит как placeholder. `flake.lock` синхронизирован с `flake.nix`: Agenix добавлен, неиспользуемые SOPS-записи удалены. Перед изменением inputs выполните `nix flake lock`, проверьте diff и запустите `nix flake check`.
 
 ## Добавление хоста или модуля
 

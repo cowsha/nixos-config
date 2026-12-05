@@ -61,7 +61,7 @@
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { username = user; }; 
+            home-manager.extraSpecialArgs = { username = user; inherit inputs; };
             home-manager.users.${user} = {
               imports = [ 
                 self.nixosModules.home-config
@@ -90,7 +90,7 @@
           ({ ... }: {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { username = user; };
+            home-manager.extraSpecialArgs = { username = user; inherit inputs; };
             home-manager.users.${user} = {
               imports = [ 
                 self.nixosModules.home-config

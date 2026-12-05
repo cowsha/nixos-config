@@ -1,8 +1,6 @@
 { inputs, pkgs, ... }: {
   imports = [ inputs.stylix.nixosModules.stylix ];
 
-  home-manager.sharedModules = [ inputs.stylix.homeManagerModules.stylix ];
-
   stylix = {
     enable = true;
     autoEnable = true;
