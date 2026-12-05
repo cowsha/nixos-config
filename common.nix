@@ -106,7 +106,7 @@
     enable = true;
     settings = {
       default_session = {
-        command = "umbriel --cmd umbriel";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'umbriel --cmd umbriel'";
         user = "greeter";
       };
     };

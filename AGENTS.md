@@ -51,15 +51,15 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
 
-**Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. В файле сейчас не задан ни пароль, ни `hashedPasswordFile`; поэтому обычная аутентификация `cowsha` не готова. Не добавлять тестовые пароли или открытые секреты.
+**Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. `common.nix` не задаёт пароль; только `hosts/vm/default.nix` содержит открытый временный `initialPassword = "changeme"` для disposable VM. Это публичный тестовый пароль, не использовать его для ThinkPad, недоверенной сети или реальных данных; для постоянного использования VM заменить на Agenix.
 
 **Старый desktop stack.** Niri, ironbar, fuzzel, mako, swaybg и swaylock ранее использовались/обсуждались, но в текущих подключённых модулях отсутствуют. Это историческая справка, не рекомендация к изменению архитектуры.
 
 ## greetd и диагностика сессии
 
-`common.nix` включает `services.greetd` и задаёт `default_session.command = "umbriel --cmd umbriel"`, `default_session.user = "greeter"`. Фактически greetd запускает эту команду от системного пользователя `greeter`; в конфигурации не задан `tuigreet`, иной login manager или `initial_session` для `cowsha`. Поэтому текущая команда напрямую стартует Umbriel, но не предоставляет интерактивного ввода пользователя и пароля. Не описывать это как настроенный вход или auto-login `cowsha`.
+`common.nix` включает `services.greetd` и запускает `${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'umbriel --cmd umbriel'` от системного пользователя `greeter`. `tuigreet` запрашивает логин и пароль, затем запускает Umbriel от вошедшего пользователя; это интерактивный вход, не auto-login. VM получает тестовый пароль из `hosts/vm/default.nix`, ThinkPad требует предварительной настройки Agenix.
 
-Если требуется обычная сессия, явно добавьте интерактивный greetd frontend (например, tuigreet) и передайте ему команду запуска Umbriel; одновременно задайте пароль пользователя декларативно или через Agenix. Не меняйте конфигурацию greetd автоматически в рамках документационной задачи.
+Если меняется greetd-команда или frontend, сохраните интерактивную аутентификацию и передачу управления Umbriel после входа. Новый хост без временного VM-пароля должен получить учётные данные декларативно, предпочтительно через Agenix.
 
 Диагностика: перейти на TTY через `Ctrl`+`Alt`+`F2`, проверить `systemctl status greetd` и `sudo journalctl -b -u greetd.service`. Ошибки Noctalia из пользовательской systemd-сессии смотреть через `journalctl --user -b -u noctalia.service`. Проверять фактический process user и environment, а не предполагать, что процесс greeter принадлежит `cowsha`.
 
@@ -67,7 +67,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 Agenix подключён через `inputs.agenix.nixosModules.default` в `common.nix`. `age.secrets` сейчас пуст; заготовка закомментирована, поэтому сборка не зависит от отсутствующих файлов. `secrets.nix`, `.age` файлы и identity keys в репозитории отсутствуют. В `.gitignore` исключены `secrets/*.yaml`, но `.age` намеренно может быть tracked.
 
-Нельзя коммитить открытые пароли, password hashes, приватные age/SSH keys, расшифрованные секреты, token-файлы и содержимое runtime-конфигов, если они содержат credentials. Публичный age recipient допустим; приватный identity key — нет. Секреты, однажды попавшие в публичную историю, нужно считать раскрытыми и ротировать, даже если коммит переписан.
+Нельзя коммитить открытые пароли, password hashes, приватные age/SSH keys, расшифрованные секреты, token-файлы и содержимое runtime-конфигов, если они содержат credentials. Единственное исключение — публичный `initialPassword = "changeme"` в `hosts/vm/default.nix` для disposable VM; не переносить его в общие или реальные хосты. Публичный age recipient допустим; приватный identity key — нет. Секреты, однажды попавшие в публичную историю, нужно считать раскрытыми и ротировать, даже если коммит переписан.
 
 Первый секрет (пример — хэш пароля, а не пароль в открытом виде):
 
@@ -91,7 +91,7 @@ Agenix подключён через `inputs.agenix.nixosModules.default` в `co
 
 **VM.** `hosts/vm/disko.nix` фиксирует `/dev/sda`, EFI 256 МБ и аналогичные Btrfs subvolumes. `default.nix` одновременно объявляет VMware guest integration/drivers и `virtualisation.vmVariant` с `qemu.options = [ "-vga qxl" ]`, 2 CPU и 4 ГиБ RAM. `nixos-rebuild build-vm` создаёт QEMU VM; наличие VMware tools не превращает этот результат в VMware VM. Рассматривать это как ограничение профиля, не обещать оба runtime пути одинаково проверенными.
 
-В VM SSH включён на TCP/22, `PermitRootLogin = "yes"` и `PasswordAuthentication = true`. Это опасно для недоверенной сети; при публикации VM требуется ограничить сеть и пересмотреть root/password authentication. Общая конфигурация при этом не задаёт пароли.
+В VM SSH включён на TCP/22, `PermitRootLogin = "yes"` и `PasswordAuthentication = true`. В сочетании с известным `changeme` это допустимо только для disposable VM за NAT без проброса портов; не публиковать такую VM в недоверенную сеть. Перед реальным использованием отключить парольную SSH-аутентификацию и заменить временный пароль на Agenix-секрет.
 
 **Общие параметры.** `common.nix` задаёт `networking.hostName = "tartarus"` для обоих профилей; две одновременно запущенные системы могут конфликтовать в сети. `system.stateVersion` и `home.stateVersion` — `24.11`; менять их только как отдельную миграцию после изучения документации NixOS/Home Manager.
 
