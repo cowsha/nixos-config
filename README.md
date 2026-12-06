@@ -61,8 +61,7 @@ lsblk -o NAME,SIZE,MODEL,TYPE,MOUNTPOINTS
 **Disko форматирует целевой диск.** Запускай команды только после проверки устройства:
 
 ```bash
-sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- \
-  --mode disko ./hosts/vm/disko.nix
+sudo nix --experimental-features "nix-command flakes" run nixpkgs#disko -- --mode disko ./hosts/vm/disko.nix
 sudo nixos-install --flake .#vm
 sudo reboot
 ```
