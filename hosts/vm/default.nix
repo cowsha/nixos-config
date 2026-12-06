@@ -1,17 +1,8 @@
-{ lib, pkgs, user, ... }: {
-  # Специфичные настройки ВМ для тестов в QEMU
+{ ... }: {
+  # VMware guest configuration
 
   virtualisation.vmware.guest.enable = true;
-  services.xserver.videoDrivers = [ "qxl" "modesetting" "vmware" ];
-
-  virtualisation.vmVariant = {
-    services.btrfs.autoScrub.enable = lib.mkForce false;
-    virtualisation = {
-      memorySize = 4096;
-      cores = 2;
-      qemu.options = [ "-vga qxl" ];
-    };
-  };
+  services.xserver.videoDrivers = [ "vmware" ];
   
   services.openssh = {
     enable = true;

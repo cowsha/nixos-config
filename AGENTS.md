@@ -20,7 +20,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `hosts/thinkpad/default.nix` — redistributable firmware, AMD microcode, TLP (с отключённым power-profiles-daemon) и `GSK_RENDERER`.
 - `hosts/thinkpad/disko.nix` — GPT-разметка `/dev/nvme0n1`: EFI 512 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/thinkpad/hardware.nix` — модуль ядра `kvm-amd`.
-- `hosts/vm/default.nix` — VMware guest option, QXL/modesetting/VMware video drivers, QEMU `vmVariant` (4 ГиБ, 2 CPU), SSH, порт 22 и переменные графики.
+- `hosts/vm/default.nix` — VMware guest support (устанавливает Open VM Tools), VMware video driver, SSH, порт 22 и переменные графики.
 - `hosts/vm/disko.nix` — GPT-разметка `/dev/sda`: EFI 256 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/vm/hardware.nix` — redistributable firmware.
 - `modules/features/desktop-apps.nix` — системные ThinkPad-приложения и Thunar с плагинами; подключается только к `thinkpad`.
@@ -47,7 +47,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Без LUKS.** Шифрование диска не включено: приоритетом были простая установка и восстановление, а также отсутствие дополнительной сложности. Это осознанное снижение защиты данных при физическом доступе к диску; если профиль шифрования появится, он должен быть отдельным и явно описанным.
 
-**zram и Btrfs.** Оба установленных хоста включают zram, TRIM и Btrfs scrub. QEMU `virtualisation.vmVariant` не использует Btrfs и отключает scrub только для этой тестовой сборки. Btrfs использует `compress=zstd:3` и `noatime`; отдельного swapfile subvolume нет. Это настройки ресурса/накопителя, а не замена резервным копиям.
+**zram и Btrfs.** Оба установленных хоста включают zram, TRIM и Btrfs scrub. Btrfs использует `compress=zstd:3` и `noatime`; отдельного swapfile subvolume нет. Это настройки ресурса/накопителя, а не замена резервным копиям.
 
 **Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
 
@@ -89,7 +89,7 @@ Agenix подключён через `inputs.agenix.nixosModules.default` в `co
 
 **ThinkPad.** `hosts/thinkpad/disko.nix` фиксирует `/dev/nvme0n1`, EFI 512 МБ и Btrfs subvolumes `@`, `@home`, `@nix`; `extraArgs = [ "-f" ]` делает Disko разрушительным для выбранного диска. `default.nix` включает AMD microcode, firmware и TLP, отключая конфликтующий power-profiles-daemon; `hardware.nix` добавляет `kvm-amd`. `desktop-apps.nix` подключён только здесь.
 
-**VM.** `hosts/vm/disko.nix` фиксирует `/dev/sda`, EFI 256 МБ и аналогичные Btrfs subvolumes. `default.nix` одновременно объявляет VMware guest integration/drivers и `virtualisation.vmVariant` с `qemu.options = [ "-vga qxl" ]`, 2 CPU и 4 ГиБ RAM. `nixos-rebuild build-vm` создаёт QEMU VM; наличие VMware tools не превращает этот результат в VMware VM. Рассматривать это как ограничение профиля, не обещать оба runtime пути одинаково проверенными.
+**VM.** `hosts/vm/disko.nix` фиксирует `/dev/sda`, EFI 256 МБ и аналогичные Btrfs subvolumes. `default.nix` включает `virtualisation.vmware.guest.enable` (официальная настройка устанавливает Open VM Tools) и VMware video driver; профиль предназначен только для запуска в VMware. При изменении настроек проверяй сборку NixOS-конфигурации и установку именно в VMware.
 
 В VM SSH включён на TCP/22, `PermitRootLogin = "yes"` и `PasswordAuthentication = true`. В сочетании с известным `changeme` это допустимо только для disposable VM за NAT без проброса портов; не публиковать такую VM в недоверенную сеть. Перед реальным использованием отключить парольную SSH-аутентификацию и заменить временный пароль на Agenix-секрет.
 

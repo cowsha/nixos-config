@@ -16,7 +16,7 @@ Flake с конфигурациями ThinkPad E495 и тестовой VM. Сн
 | Профиль | Назначение | Диск |
 | --- | --- | --- |
 | `thinkpad` | Lenovo ThinkPad E495 | NVMe |
-| `vm` | Тестовая установка VMware или QEMU | `/dev/sda` |
+| `vm` | Тестовая установка VMware | `/dev/sda` |
 
 ## Подготовка
 
@@ -257,18 +257,9 @@ sudo journalctl -b -u greetd.service
 journalctl --user -b -u noctalia.service
 ```
 
-**VM показывает чёрный экран.** Проверь 3D-ускорение VMware. `nixos-rebuild build-vm` создаёт QEMU-вариант и не проверяет VMware-драйверы.
+**VM показывает чёрный экран.** Проверь, что в настройках VMware включено 3D-ускорение. VMware Tools устанавливаются параметром `virtualisation.vmware.guest.enable` в конфигурации VM.
 
 ## Справка
-
-### QEMU-тест
-
-На Linux-хосте собери VM и запусти напечатанный исполняемый файл:
-
-```bash
-nixos-rebuild build-vm --flake .#vm
-find result/bin -maxdepth 1 -type f -executable -name 'run-*-vm' -print
-```
 
 ### Безопасность и ограничения
 
