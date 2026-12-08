@@ -13,6 +13,8 @@ in
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
 
+  gtk.gtk4.theme = config.gtk.theme;
+
   stylix.enable = true;
 
   # Переменные окружения и пакеты
