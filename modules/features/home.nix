@@ -1,4 +1,4 @@
-{ pkgs, username, config, inputs, ... }:
+{ lib, pkgs, username, config, inputs, ... }:
 let
   colors = config.lib.stylix.colors;
   flakeDir = "${config.home.homeDirectory}/nixos-config";
@@ -13,7 +13,7 @@ in
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
 
-  gtk.gtk4.theme = config.gtk.theme;
+  gtk.gtk4.theme = lib.mkForce config.gtk.theme;
 
   stylix.enable = true;
 
@@ -217,6 +217,8 @@ in
   programs.neovim = {
     enable = true;
     defaultEditor = true;
+    withRuby = true;
+    withPython3 = true;
     plugins = with pkgs.vimPlugins; [
       gruvbox-material
       nerdtree
