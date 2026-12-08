@@ -1,6 +1,7 @@
 { pkgs, username, config, inputs, ... }:
 let
   colors = config.lib.stylix.colors;
+  flakeDir = "${config.home.homeDirectory}/.config/nixos-config";
 in
 {
   imports = [
@@ -13,6 +14,8 @@ in
   home.stateVersion = "24.11";
 
   stylix.enable = true;
+
+  wayland.systemd.target = "umbriel-session.target";
 
   # Переменные окружения и пакеты
   home.sessionVariables = {
@@ -115,9 +118,9 @@ in
     '';
 
     shellAliases = {
-      nix-build-vm = "sudo nixos-rebuild switch --flake /home/${username}/.config#vm";
-      nix-build-tp = "sudo nixos-rebuild switch --flake /home/${username}/.config#thinkpad";
-      nix-switch-home = "nix run home-manager -- switch --flake /home/${username}/.config#${username}";
+      nix-build-vm = "sudo nixos-rebuild switch --flake ${flakeDir}#vm";
+      nix-build-tp = "sudo nixos-rebuild switch --flake ${flakeDir}#thinkpad";
+      nix-switch-home = "nix run home-manager -- switch --flake ${flakeDir}#${username}";
     };
     plugins = [
      #{ name = "tide"; src = pkgs.fishPlugins.tide.src; } ACTING SUS
@@ -144,6 +147,11 @@ in
         };
       }
     ];
+  };
+
+  programs.kitty = {
+    enable = true;
+    font.name = "JetBrainsMono Nerd Font";
   };
 
   programs.starship = {

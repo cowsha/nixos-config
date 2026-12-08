@@ -1,7 +1,6 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     nwg-look
-    kitty
     neovim
     legcord
     firefox

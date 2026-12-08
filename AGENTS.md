@@ -12,7 +12,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `.gitignore` — пользовательские runtime-конфиги, swap-файлы и `secrets/*.yaml`; последнее правило осталось от SOPS и не игнорирует зашифрованные `.age` файлы.
 - `README.md` — установка, обслуживание, пароль, тема, откат и troubleshooting для пользователей.
 - `AGENTS.md` — эта карта, ограничения, правила изменения архитектуры и проверки.
-- `proposal.md` — только предложения и обсуждения; реализуются только после явного согласия пользователя.
+- `proposal.md` — предложения по переключению темы и декларативному интерактивному скрипту; предложения сами по себе не разрешают реализацию, требуется явное согласие пользователя.
 - `assets/wallpaper.png` — исходное изображение для Stylix и Noctalia. Текущий файл очень маленький placeholder, не полноценные обои.
 - `secrets/.gitkeep` — сохраняет пустую папку секретов в Git. Реальных секретов сейчас нет.
 - `flake.nix` — Flake inputs, публичные `nixosModules`, две `nixosConfigurations`, общая переменная `user = "cowsha"` и Home Manager конфигурация.
@@ -25,7 +25,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `hosts/vm/disko.nix` — GPT-разметка `/dev/sda`: EFI 256 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/vm/hardware.nix` — redistributable firmware.
 - `modules/features/desktop-apps.nix` — системные ThinkPad-приложения и Thunar с плагинами; подключается только к `thinkpad`.
-- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
+- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia, их systemd target, Kitty с JetBrainsMono Nerd Font, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
 - `modules/features/noctalia.nix` — Noctalia NixOS-модуль и recommended services.
 - `modules/features/stylix.nix` — Stylix NixOS-модуль, общий Stylix Home Manager module и базовая Gruvbox Dark Hard палитра, шрифты, курсор и wallpaper.
 - `modules/features/umbriel.nix` — Umbriel NixOS-модуль и его системное включение.
@@ -42,9 +42,17 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 ## Архитектурные решения
 
-**Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; desktop ID задаётся как `umbriel`.
+**Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; desktop ID задаётся как `umbriel`. Home Manager Wayland services используют `umbriel-session.target`, чтобы Noctalia запускалась и завершалась вместе с сессией compositor.
 
-**Stylix.** Системная тема объявлена отдельно в `stylix.nix`, а Noctalia palette в `home.nix` строится из Base16 цветов Stylix. Отображение использует только тёмный набор ролей. В том же Home Manager модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
+**Stylix и шрифты.** Системная тема объявлена отдельно в `stylix.nix`, а Noctalia palette в `home.nix` строится из Base16 цветов Stylix. Шрифт JetBrainsMono Nerd Font устанавливается Stylix и явно выбран для Kitty в Home Manager. Starship лишь выводит символы; графический терминал должен использовать Nerd Font, а TTY может не иметь нужных glyphs. В том же модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
+
+**Fish aliases и каталог flake.** Fish aliases используют `~/.config/nixos-config` как корень flake:
+
+- `nix-build-vm` → `sudo nixos-rebuild switch --flake ~/.config/nixos-config#vm`.
+- `nix-build-tp` → `sudo nixos-rebuild switch --flake ~/.config/nixos-config#thinkpad`.
+- `nix-switch-home` → `nix run home-manager -- switch --flake ~/.config/nixos-config#cowsha`.
+
+Первые два применяют одноимённый NixOS-профиль; третий активирует standalone Home Manager-конфигурацию. При изменении этого пути синхронно обновить aliases и README, включая команды миграции существующего clone.
 
 **Без LUKS.** Шифрование диска не включено: приоритетом были простая установка и восстановление, а также отсутствие дополнительной сложности. Это осознанное снижение защиты данных при физическом доступе к диску; если профиль шифрования появится, он должен быть отдельным и явно описанным.
 
@@ -96,7 +104,7 @@ Agenix подключён через `inputs.agenix.nixosModules.default` в `co
 
 **Общие параметры.** `common.nix` задаёт `networking.hostName = "tartarus"` для обоих профилей; две одновременно запущенные системы могут конфликтовать в сети. `system.stateVersion` и `home.stateVersion` — `24.11`; менять их только как отдельную миграцию после изучения документации NixOS/Home Manager.
 
-`modules/features/home.nix` применяется к обоим профилям, в том числе включает клавишу Umbriel для запуска `kitty`. Но `kitty` находится в ThinkPad-only `desktop-apps.nix`, поэтому эта клавиша может не работать в VM. Домашние программы Home Manager всё ещё устанавливаются для обоих профилей; VM не означает полностью минимальный Home Manager.
+`modules/features/home.nix` применяется к обоим профилям и устанавливает Kitty, которую Umbriel запускает по `Mod+Return`; Kitty использует JetBrainsMono Nerd Font. Домашние программы Home Manager устанавливаются для обоих профилей; VM не означает полностью минимальный Home Manager. `desktop-apps.nix` содержит ThinkPad-only приложения, не включающие Kitty.
 
 `assets/wallpaper.png` является входом Stylix и Noctalia, но текущий бинарник очень маленький и визуально выглядит как placeholder. `flake.lock` синхронизирован с `flake.nix`: Agenix добавлен, неиспользуемые SOPS-записи удалены. Перед изменением inputs выполните `nix flake lock`, проверьте diff и запустите `nix flake check`.
 

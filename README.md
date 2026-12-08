@@ -101,12 +101,40 @@ sudo reboot
 
 Временный пароль `changeme` задан в `common.nix` для обоих профилей. Для создания ThinkPad-секрета VM будет использовать только публичный recipient; приватный age-ключ останется на Windows.
 
-После первого входа клонируй рабочую копию в отдельный каталог:
+После первого входа клонируй рабочую копию в каталог, который используют Fish aliases:
 
 ```bash
-git clone https://github.com/cowsha/nixos-config.git ~/nixos-config
-cd ~/nixos-config
+mkdir -p ~/.config
+git clone https://github.com/cowsha/nixos-config.git ~/.config/nixos-config
+cd ~/.config/nixos-config
 ```
+
+Если репозиторий уже клонирован в `~/nixos-config`, сначала проверь состояние рабочей копии. Команды переместят каталог целиком, сохранив Git-историю и локальные файлы; при занятом целевом пути остановись и разберись с ним вручную:
+
+```bash
+git -C "$HOME/nixos-config" status --short --branch
+mkdir -p "$HOME/.config"
+if [ -e "$HOME/.config/nixos-config" ] || [ -L "$HOME/.config/nixos-config" ]; then
+  printf '%s\n' 'Целевой каталог уже существует; перенос отменён.' >&2
+else
+  mv "$HOME/nixos-config" "$HOME/.config/nixos-config" &&
+    cd "$HOME/.config/nixos-config"
+fi
+```
+
+### Домашние команды Fish
+
+После активации конфигурации и повторного входа Fish предоставляет aliases из `modules/features/home.nix`:
+
+| Alias | Команда | Действие |
+| --- | --- | --- |
+| `nix-build-vm` | `sudo nixos-rebuild switch --flake ~/.config/nixos-config#vm` | Собирает и активирует системный профиль VMware `vm`. |
+| `nix-build-tp` | `sudo nixos-rebuild switch --flake ~/.config/nixos-config#thinkpad` | Собирает и активирует системный профиль ThinkPad `thinkpad`. |
+| `nix-switch-home` | `nix run home-manager -- switch --flake ~/.config/nixos-config#cowsha` | Активирует standalone Home Manager-конфигурацию пользователя `cowsha`. Для обычного применения настроек в профилях NixOS Home Manager запускается вместе с `nixos-rebuild`. |
+
+Все три команды используют flake в `~/.config/nixos-config`. Пример: `nix-build-vm` применяет изменения к текущей VM; запускай только тот профиль, который соответствует этой машине.
+
+Starship выводит символы, но не выбирает шрифт: их отображает терминал. В конфигурации Kitty явно использует `JetBrainsMono Nerd Font`; набор шрифтов также задаётся Stylix. Nerd Font glyphs могут отсутствовать в TTY или в терминале с другим шрифтом.
 
 ### 1. Создай ключ на Windows
 
@@ -121,7 +149,7 @@ New-Item -ItemType Directory -Force "$HOME\.age" | Out-Null
 
 ### 2. Зашифруй пароль в VM
 
-В VM войди как `cowsha` с паролем `changeme`. В `~/nixos-config` создай файл `secrets.nix`:
+В VM войди как `cowsha` с паролем `changeme`. В `~/.config/nixos-config` создай файл `secrets.nix`:
 
 ```bash
 nano secrets.nix
@@ -164,14 +192,14 @@ rm -f /tmp/hash.txt
 ip -4 -br address
 ```
 
-В Windows PowerShell замени пример IP на адрес VM и скопируй два файла из `~/nixos-config`. При первом подключении подтверди ключ SSH словом `yes`, затем введи пароль VM `changeme`:
+В Windows PowerShell замени пример IP на адрес VM и скопируй два файла из `~/.config/nixos-config`. При первом подключении подтверди ключ SSH словом `yes`, затем введи пароль VM `changeme`:
 
 ```powershell
 $vmIp = "192.168.1.123"
 $exportDir = "$env:USERPROFILE\Documents\ThinkPad-secrets"
 New-Item -ItemType Directory -Force $exportDir | Out-Null
-scp "cowsha@${vmIp}:/home/cowsha/nixos-config/secrets.nix" $exportDir
-scp "cowsha@${vmIp}:/home/cowsha/nixos-config/secrets/user_password.age" $exportDir
+scp "cowsha@${vmIp}:/home/cowsha/.config/nixos-config/secrets.nix" $exportDir
+scp "cowsha@${vmIp}:/home/cowsha/.config/nixos-config/secrets/user_password.age" $exportDir
 ```
 
 Если `scp` не найден, добавь компонент **OpenSSH Client** в Windows через **Settings > Apps > Optional Features**. Приватный ключ уже находится в `$HOME\.age\thinkpad.key` на Windows; положи его в надёжное место вне репозитория. `.age` и `secrets.nix` можно добавить в Git, приватный ключ — нельзя.
@@ -231,15 +259,24 @@ services.tlp.settings = {
 
 ## Обновление и откат
 
-Из каталога конфигурации проверь систему и примени профиль:
+Чтобы получить и применить последнюю опубликованную конфигурацию, синхронизируй код без слияния расходящихся изменений, проверь flake и активируй профиль:
+
+```bash
+cd ~/.config/nixos-config
+git pull --ff-only origin main
+nix flake check
+sudo nixos-rebuild switch --flake ~/.config/nixos-config#thinkpad
+```
+
+Для VMware вместо `thinkpad` укажи `vm`. Если используешь Fish aliases, `nix-build-tp` и `nix-build-vm` выполняют соответствующую команду активации из этого каталога. `git pull` получает именно закоммиченную версию репозитория; отдельная команда `nix flake update` меняет версии входов и не нужна для получения обычного обновления конфигурации. Перед `git pull` сохрани или закоммить локальные изменения.
+
+Для отдельного обновления Flake inputs сначала изучи изменения lock-файла, затем проверь и примени систему:
 
 ```bash
 nix flake update
 nix flake check
-sudo nixos-rebuild switch --flake .#thinkpad
+sudo nixos-rebuild switch --flake ~/.config/nixos-config#thinkpad
 ```
-
-Для VM укажи `.#vm`. `nix flake update` меняет lock-файл, но не устанавливает систему; просматривай diff перед применением.
 
 Вернуться на предыдущее активированное поколение:
 
@@ -260,6 +297,8 @@ journalctl --user -b -u noctalia.service --no-pager -n 100
 tail -n 100 ~/.cache/umbriel/umbriel.log
 tail -n 100 ~/.cache/umbriel/umbriel-stderr.log
 ```
+
+Если Noctalia завершается после запуска, проверь `systemctl --user status noctalia.service --no-pager -l`. Его Home Manager service привязан к `umbriel-session.target`, чтобы запускаться и останавливаться вместе с сессией compositor.
 
 Если после успешного входа снова появляется `tuigreet`, убедись, что greetd запускает штатный `start-umbriel`. У бинарника Umbriel нет аргумента `--cmd`; вызов с ним завершается показом справки и сразу возвращает к greeter.
 
