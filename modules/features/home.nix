@@ -41,7 +41,7 @@ in
   programs.noctalia = {
     enable = true;
     systemd.enable = false;
-    extraPackages = [ pkgs.wl-clipboard pkgs.grim pkgs.slurp ];
+    extraPackages = [ pkgs.wl-clipboard ];
     settings = {
       wallpaper = {
         enabled = true;

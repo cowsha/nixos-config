@@ -1,21 +1,12 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
-    nwg-look
-    neovim
     legcord
     firefox
     file-roller
     btop
-    brightnessctl
-    playerctl
-    clipse
     wl-clipboard
     ripgrep
     fd
-    pavucontrol
-    cava
-    grim
-    slurp
     ffmpegthumbnailer
     poppler
     freetype
