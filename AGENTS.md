@@ -58,7 +58,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 ## greetd и диагностика сессии
 
-`common.nix` включает `services.greetd` и запускает `${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'umbriel --cmd umbriel'` от системного пользователя `greeter`. `tuigreet` запрашивает логин и пароль, затем запускает Umbriel от вошедшего пользователя; это интерактивный вход, не auto-login. Все профили получают временный пароль `changeme` из `common.nix`; после установки его нужно заменить через Agenix.
+`common.nix` включает `services.greetd` и запускает `${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'start-umbriel'` от системного пользователя `greeter`. `tuigreet` запрашивает логин и пароль, затем штатный launcher запускает Umbriel от вошедшего пользователя и настраивает окружение сессии; это интерактивный вход, не auto-login. Не запускать compositor через несуществующий аргумент `umbriel --cmd`. Все профили получают временный пароль `changeme` из `common.nix`; после установки его нужно заменить через Agenix.
 
 Если меняется greetd-команда или frontend, сохраните интерактивную аутентификацию и передачу управления Umbriel после входа. На новых хостах заменяйте общий временный пароль на индивидуальный секрет Agenix.
 

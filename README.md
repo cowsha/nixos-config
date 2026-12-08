@@ -254,9 +254,14 @@ sudo nixos-rebuild switch --rollback
 **Не запускается экран или рабочий стол.** Перейди на TTY через `Ctrl`+`Alt`+`F2` и проверь службы:
 
 ```bash
-sudo journalctl -b -u greetd.service
-journalctl --user -b -u noctalia.service
+sudo journalctl -b -u greetd.service --no-pager -n 100
+journalctl --user -b -u umbriel.service --no-pager -n 100
+journalctl --user -b -u noctalia.service --no-pager -n 100
+tail -n 100 ~/.cache/umbriel/umbriel.log
+tail -n 100 ~/.cache/umbriel/umbriel-stderr.log
 ```
+
+Если после успешного входа снова появляется `tuigreet`, убедись, что greetd запускает штатный `start-umbriel`. У бинарника Umbriel нет аргумента `--cmd`; вызов с ним завершается показом справки и сразу возвращает к greeter.
 
 **VM показывает чёрный экран.** Проверь, что в настройках VMware включено 3D-ускорение. VMware Tools устанавливаются параметром `virtualisation.vmware.guest.enable` в конфигурации VM.
 
