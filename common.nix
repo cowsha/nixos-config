@@ -35,6 +35,10 @@
   environment.systemPackages = with pkgs; [
     pipewire.jack
     file-roller
+    adw-gtk3
+    ffmpegthumbnailer
+    poppler
+    libgsf
   ];
 
   programs.thunar = {
@@ -106,6 +110,7 @@
   services.dbus.packages = [ pkgs.gsettings-desktop-schemas ]; # Cхемы для работы GTK настроек
   services.dbus.implementation = "broker";                     # Порталы ждут появления графики
   services.gvfs.enable = true;                                 # Для монтирования дисков и корзины
+  services.udisks2.enable = true;                              # Для управления съёмными накопителями из файлового менеджера
   services.tumbler.enable = true;                              # Для генерации превью
   zramSwap.enable = true;
   services.fstrim.enable = true;                               # Выполняет TRIM раз в неделю

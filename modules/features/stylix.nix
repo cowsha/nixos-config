@@ -10,6 +10,14 @@
     base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
     image = ../../assets/wallpaper.png;
 
+    targets = {
+      gtk.enable = false;
+      kitty.enable = false;
+      neovim.enable = false;
+      noctalia.enable = false;
+      starship.enable = false;
+    };
+
     cursor = {
       package = pkgs.capitaine-cursors;
       name = "capitaine-cursors";

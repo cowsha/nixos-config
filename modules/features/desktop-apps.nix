@@ -3,11 +3,7 @@
     legcord
     firefox
     btop
-    wl-clipboard
     ripgrep
     fd
-    ffmpegthumbnailer
-    poppler
-    libgsf
   ];
 }

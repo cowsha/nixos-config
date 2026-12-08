@@ -12,12 +12,12 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `.gitignore` — пользовательские runtime-конфиги, swap-файлы и `secrets/*.yaml`; последнее правило осталось от SOPS и не игнорирует зашифрованные `.age` файлы.
 - `README.md` — установка, обслуживание, пароль, тема, откат и troubleshooting для пользователей.
 - `AGENTS.md` — эта карта, ограничения, правила изменения архитектуры и проверки.
-- `proposal.md` — предложения по переключению темы и декларативному интерактивному скрипту; предложения сами по себе не разрешают реализацию, требуется явное согласие пользователя.
+- `proposal.md` — статус runtime-переключения тем Noctalia, его проверок и ограничений; отдельные расширения сверх описанного охвата требуют согласия пользователя.
 - `assets/wallpaper.png` — исходное изображение для Stylix и Noctalia. Текущий файл очень маленький placeholder, не полноценные обои.
 - `secrets/.gitkeep` — сохраняет пустую папку секретов в Git. Реальных секретов сейчас нет.
 - `flake.nix` — Flake inputs, публичные `nixosModules`, две `nixosConfigurations`, общая переменная `user = "cowsha"` и Home Manager конфигурация.
 - `flake.lock` — закреплённые версии Flake inputs; содержит Agenix и синхронизирован с текущими inputs в `flake.nix`.
-- `common.nix` — Agenix module import, загрузчик, сеть, локаль, PipeWire, Fish, Thunar с File Roller и плагинами, порталы, Nix GC, учётная запись, Podman, DBus, GVFS, zram, TRIM, Btrfs scrub, greetd и системное состояние `24.11`.
+- `common.nix` — Agenix module import, загрузчик, сеть, локаль, PipeWire, Fish, Thunar с File Roller, плагинами, обработчиками миниатюр и GTK-темой `adw-gtk3`, порталы, Nix GC, учётная запись, Podman, DBus, GVFS, UDisks2, zram, TRIM, Btrfs scrub, greetd и системное состояние `24.11`.
 - `hosts/thinkpad/default.nix` — redistributable firmware, AMD microcode, TLP (с отключённым power-profiles-daemon) и `GSK_RENDERER`.
 - `hosts/thinkpad/disko.nix` — GPT-разметка `/dev/nvme0n1`: EFI 512 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/thinkpad/hardware.nix` — модуль ядра `kvm-amd`.
@@ -25,9 +25,9 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `hosts/vm/disko.nix` — GPT-разметка `/dev/sda`: EFI 256 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/vm/hardware.nix` — redistributable firmware.
 - `modules/features/desktop-apps.nix` — дополнительные ThinkPad-приложения; подключается только к `thinkpad`.
-- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia с запуском через Umbriel autostart, Kitty с JetBrainsMono Nerd Font, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
+- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia с запуском через Umbriel autostart, runtime-палитра Gruvbox и шаблоны GTK/Kitty/Umbriel, Kitty с JetBrainsMono Nerd Font, Fish/plugins, Starship с ANSI-цветами, Neovim, bat, eza, fzf, zoxide и aliases.
 - `modules/features/noctalia.nix` — Noctalia NixOS-модуль и recommended services.
-- `modules/features/stylix.nix` — Stylix NixOS-модуль, общий Stylix Home Manager module и базовая Gruvbox Dark Hard палитра, шрифты, курсор и wallpaper.
+- `modules/features/stylix.nix` — Stylix NixOS-модуль, общий Stylix Home Manager module и базовая Gruvbox Dark Hard палитра, шрифты, курсор и wallpaper; GTK, Kitty, Noctalia, Starship и Neovim targets выключены во избежание конфликтов.
 - `modules/features/umbriel.nix` — Umbriel NixOS-модуль и его системное включение.
 
 ## Как связаны Flake и модули
@@ -36,7 +36,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 Атрибут `nixosModules` присваивает локальным файлам понятные имена. В `nixosConfigurations.vm` подключаются common, Umbriel, Noctalia, VM Disko/hardware, system Stylix, Home Manager и `hosts/vm/default.nix`. В `thinkpad` подключены аналогичные общие модули, ThinkPad Disko/hardware, nixos-hardware профиль E495 и `desktop-apps`. Оба хоста передают `inputs` и `user` через `specialArgs`, а Home Manager получает `username` и `inputs` через `extraSpecialArgs`.
 
-`modules/features/home.nix` является Home Manager-модулем, который импортируется внутрь `home-manager.users.${user}`; не подключать его как обычный system module. NixOS-модуль Stylix автоматически импортирует Home Manager-модуль через `stylix.homeManagerIntegration.autoImport`; не добавлять тот же Stylix-модуль вручную в `home-manager.sharedModules`. Домашний модуль может читать `config.lib.stylix.colors` для палитры Noctalia.
+`modules/features/home.nix` является Home Manager-модулем, который импортируется внутрь `home-manager.users.${user}`; не подключать его как обычный system module. NixOS-модуль Stylix автоматически импортирует Home Manager-модуль через `stylix.homeManagerIntegration.autoImport`; не добавлять тот же Stylix-модуль вручную в `home-manager.sharedModules`. `config.lib.stylix.colors` доступен в Home Manager, но текущая палитра Noctalia выбрана встроенной Gruvbox, а не генерируется из Stylix.
 
 `homeConfigurations.${user}` в `flake.nix` — отдельная конфигурация для standalone Home Manager. Она не является ни `thinkpad`, ни `vm` и не применяет системные настройки NixOS.
 
@@ -44,7 +44,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; этот autostart — единственный способ запуска Noctalia. `Mod` не переопределён; binds используют стандартный модификатор Umbriel. Не включать одновременно Noctalia systemd service: в текущей связке Umbriel/Noctalia его ordering с `umbriel-session.target` и `graphical-session.target` создаёт systemd ordering cycle. Umbriel запускает autostart-команды после публикации окружения сессии.
 
-**Stylix и шрифты.** Системная тема объявлена отдельно в `stylix.nix`; интеграция Stylix автоматически настраивает Noctalia palette и wallpaper, поэтому не дублировать `programs.noctalia.settings.theme` или `customPalettes` в `home.nix`. Noctalia умеет переключать собственную палитру и генерировать app themes через templates; GTK 3/4 templates требуют отдельного подключения и не включены сейчас. GTK-тема уже задаётся Stylix, поэтому отдельный `nwg-look` не установлен. Stylix upstream пока маркирует master как 26.11, тогда как текущие nixpkgs/Home Manager unstable уже 27.05; поэтому `stylix.enableReleaseChecks` выключен до появления соответствующей ветки Stylix. Stylix следует за корневым nixpkgs. Шрифт JetBrainsMono Nerd Font устанавливается Stylix и явно выбран для Kitty в Home Manager. Starship лишь выводит символы; графический терминал должен использовать Nerd Font, а TTY может не иметь нужных glyphs. В том же модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
+**Stylix и runtime-темы.** Общая Base16 Gruvbox Dark Hard, шрифт и курсор объявлены в `stylix.nix`. Noctalia по умолчанию использует собственную встроенную палитру Gruvbox с dark/light вариантами; её настройки в `home.nix` могут перекрываться GUI overrides в `~/.local/state/noctalia/settings.toml`, которые не перезаписываются обычной активацией HM. Не включать `stylix.targets.noctalia`: иначе Stylix снова зафиксирует source на своей custom-палитре, у которой нет light-варианта. Noctalia templates управляют GTK 3/4, Kitty и Umbriel; соответствующие Stylix targets отключены. Kitty и Umbriel конфиги остаются под Home Manager, поэтому их generated Noctalia files нужно подключать через `include`, а не разрешать Noctalia редактировать symlink из Nix store. GTK target Stylix выключен, чтобы GTK4 не был принудительно закреплён за статической темой; `adw-gtk3` установлен для Noctalia GTK templates. Qt остаётся под Stylix: его `qtct` target выбирает Kvantum и создаёт Base16-тему; Noctalia Qt-template не подключён, так как требует отдельный Qt6 theme engine. Курсор задаётся Stylix, значки GTK — Home Manager (`gruvbox-plus-icons`). Starship использует обычные ANSI-цвета, чтобы следовать за Kitty palette; Neovim остаётся на собственной `gruvbox-material` теме. Не предполагать, что все приложения автоматически используют один набор цветов.
 
 **PipeWire JACK.** Не включать `services.pipewire.jack.enable`: он добавляет глобальный `LD_LIBRARY_PATH` и помечен deprecated. JACK-совместимость доступна через `pkgs.pipewire.jack`, который предоставляет `pw-jack`; запускай через него только приложения, которым нужен JACK.
 
@@ -62,7 +62,9 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
 
-**Thunar.** Thunar и File Roller с archive, volume и VCS-плагинами включены в обоих профилях из `common.nix`. Пакеты `ffmpegthumbnailer`, `poppler` и `libgsf` остаются в ThinkPad-only `desktop-apps.nix`; они нужны только для соответствующих типов миниатюр в Tumbler и не являются обязательными для запуска Thunar.
+**Thunar.** Thunar и File Roller с archive, volume и VCS-плагинами включены в обоих профилях из `common.nix`. Там же стоят `ffmpegthumbnailer`, `poppler` и `libgsf` для видео-, PDF- и некоторых документных миниатюр через Tumbler; они дополняют файловый менеджер, но не обязательны для его запуска. GVFS, UDisks2 и Tumbler включены для интеграции с корзиной, съёмными носителями и миниатюрами.
+
+**Документирование пакетов.** При добавлении, удалении или переносе явного пакета, Home Manager-программы или плагина обновлять каталог пакетов в README в том же изменении: описывать назначение, область установки (оба профиля/ThinkPad/Home Manager), способ использования и связанные сервисы/инструменты. Указывать транзитивные зависимости только если подтверждено, кто их устанавливает.
 
 **Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. `common.nix` задаёт открытый временный `initialPassword = "changeme"` для всех профилей, чтобы разрешить первый вход. При следующей активации он также заменит пароль существующей установки. Это публичный пароль только для установки и локальной проверки; заменить его через Agenix до постоянного или сетевого использования. При подключении `hashedPasswordFile` удалить `initialPassword`; `passwd` не является постоянной сменой пароля.
 

@@ -1,4 +1,4 @@
-{ lib, pkgs, username, config, inputs, ... }:
+{ pkgs, username, config, inputs, ... }:
 let
   flakeDir = "${config.home.homeDirectory}/nixos-config";
 in
@@ -12,9 +12,28 @@ in
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
 
-  gtk.gtk4.theme = lib.mkForce config.gtk.theme;
-
   stylix.enable = true;
+
+  gtk = {
+    enable = true;
+    font = {
+      package = config.stylix.fonts.sansSerif.package;
+      name = config.stylix.fonts.sansSerif.name;
+      size = config.stylix.fonts.sizes.applications;
+    };
+    iconTheme = {
+      package = pkgs.gruvbox-plus-icons;
+      name = "Gruvbox-Plus-Dark";
+    };
+  };
+
+  home.pointerCursor = {
+    package = config.stylix.cursor.package;
+    name = config.stylix.cursor.name;
+    size = config.stylix.cursor.size;
+    gtk.enable = true;
+    x11.enable = true;
+  };
 
   # Переменные окружения и пакеты
   home.sessionVariables = {
@@ -25,6 +44,7 @@ in
   programs.umbriel = {
     enable = true;
     settings = {
+      include.optional.files = [ "noctalia.toml" ];
       general.autostart = [ "noctalia" ];
       layout = {
         mode = "scrolling";
@@ -41,18 +61,30 @@ in
   programs.noctalia = {
     enable = true;
     systemd.enable = false;
-    extraPackages = [ pkgs.wl-clipboard ];
     settings = {
+      shell.font_family = "JetBrainsMono Nerd Font";
+      theme = {
+        mode = "dark";
+        shell_mode = "follow";
+        source = "builtin";
+        builtin = "Gruvbox";
+        sync_color_scheme = true;
+        templates = {
+          enable_builtin_templates = true;
+          builtin_ids = [
+            "gtk3"
+            "gtk4"
+            "kitty"
+            "umbriel"
+          ];
+        };
+      };
       wallpaper = {
         enabled = true;
+        default.path = "${../../assets/wallpaper.png}";
       };
     };
   };
-
-  # Иконки
-  home.packages = with pkgs; [
-    gruvbox-plus-icons
-  ];
 
   programs.home-manager.enable = true; 
   programs.fish = {
@@ -96,6 +128,9 @@ in
   programs.kitty = {
     enable = true;
     font.name = "JetBrainsMono Nerd Font";
+    extraConfig = ''
+      include themes/noctalia.conf
+    '';
   };
 
   programs.starship = {
@@ -106,14 +141,14 @@ in
 
     status = {
       disabled = false;
-      success_symbol = "[░](fg:#33AB79)[  ](bg:#33AB79 fg:#FFFFFF)";
-      symbol = "[░](fg:#C23A5C)[  ](bg:#C23A5C fg:#FFFFFF)";
+      success_symbol = "[░](fg:green)[  ](bg:green fg:bright-white)";
+      symbol = "[░](fg:red)[  ](bg:red fg:bright-white)";
       format = "$symbol";
     };
 
     os = {
       disabled = false;
-      format = "[$symbol](bg:#ffffff fg:#5277C3)";
+      format = "[$symbol](bg:bright-white fg:blue)";
       symbols.NixOS = "  ";
     };
 
@@ -121,26 +156,26 @@ in
       dir_no_git = {
         when = "! git rev-parse --is-inside-work-tree 2>/dev/null";
         command = "echo \"$PWD\" | sed \"s|^$HOME|~|\"";
-        format = "[░](bg:#5277C3 fg:#ffffff)[ $output ](bg:#3465A4 fg:white)[░](fg:#5277C3)";
+        format = "[░](bg:blue fg:bright-white)[ $output ](bg:bright-blue fg:white)[░](fg:blue)";
       };
       dir_git = {
         when = "git rev-parse --is-inside-work-tree 2>/dev/null";
         command = "echo \"$PWD\" | sed \"s|^$HOME|~|\"";
-        format = "[░](bg:#5277C3 fg:#ffffff)[ $output ](bg:#3465A4 fg:white)";
+        format = "[░](bg:blue fg:bright-white)[ $output ](bg:bright-blue fg:white)";
       };
     };
 
     git_branch = {
-      format = "[░](fg:#5277C3 bg:#D4B34C)[  $branch ](bg:#D4B34C fg:#000000)";
+      format = "[░](fg:blue bg:yellow)[  $branch ](bg:yellow fg:black)";
     };
 
     git_status = {
-      format = "[($all_status$ahead_behind)](bg:#D4B34C fg:#000000)[░](fg:#D4B34C)";
+      format = "[($all_status$ahead_behind)](bg:yellow fg:black)[░](fg:yellow)";
     };
 
     fill = {
       symbol = "░";
-      style = "fg:#444444";
+      style = "fg:bright-black";
     };
 
     character = {
