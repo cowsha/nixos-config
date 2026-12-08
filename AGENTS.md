@@ -46,11 +46,11 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Stylix и шрифты.** Системная тема объявлена отдельно в `stylix.nix`, а Noctalia palette в `home.nix` строится из Base16 цветов Stylix. Шрифт JetBrainsMono Nerd Font устанавливается Stylix и явно выбран для Kitty в Home Manager. Starship лишь выводит символы; графический терминал должен использовать Nerd Font, а TTY может не иметь нужных glyphs. В том же модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
 
-**Fish aliases и каталог flake.** Fish aliases используют `~/.config/nixos-config` как корень flake:
+**Fish aliases и каталог flake.** Fish aliases используют `~/nixos-config` как корень flake:
 
-- `nix-build-vm` → `sudo nixos-rebuild switch --flake ~/.config/nixos-config#vm`.
-- `nix-build-tp` → `sudo nixos-rebuild switch --flake ~/.config/nixos-config#thinkpad`.
-- `nix-switch-home` → `nix run home-manager -- switch --flake ~/.config/nixos-config#cowsha`.
+- `nix-build-vm` → `sudo nixos-rebuild switch --flake ~/nixos-config#vm`.
+- `nix-build-tp` → `sudo nixos-rebuild switch --flake ~/nixos-config#thinkpad`.
+- `nix-switch-home` → `nix run home-manager -- switch --flake ~/nixos-config#cowsha`.
 
 Первые два применяют одноимённый NixOS-профиль; третий активирует standalone Home Manager-конфигурацию. При изменении этого пути синхронно обновить aliases и README, включая команды миграции существующего clone.
 

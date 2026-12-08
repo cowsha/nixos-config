@@ -1,7 +1,7 @@
 { pkgs, username, config, inputs, ... }:
 let
   colors = config.lib.stylix.colors;
-  flakeDir = "${config.home.homeDirectory}/.config/nixos-config";
+  flakeDir = "${config.home.homeDirectory}/nixos-config";
 in
 {
   imports = [
