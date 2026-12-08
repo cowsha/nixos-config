@@ -72,9 +72,11 @@ in
         templates = {
           enable_builtin_templates = true;
           builtin_ids = [
+            "btop"
             "gtk3"
             "gtk4"
             "kitty"
+            "qt"
             "umbriel"
           ];
         };
@@ -186,6 +188,7 @@ in
 };
   # Актуальные замены утилит
   programs.bat.enable = true;
+  programs.bat.config.theme = "ansi";
   programs.eza = {
     enable = true;
     icons = "auto";

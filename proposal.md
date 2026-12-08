@@ -10,10 +10,10 @@ Noctalia переключает собственную оболочку и по�
 
 ## Текущее состояние репозитория
 
-- [modules/features/stylix.nix](./modules/features/stylix.nix) включает Stylix с `autoEnable = true`, тёмной полярностью и Gruvbox Dark Hard; GTK, Kitty, Noctalia, Starship и Neovim targets выключены, Qt остаётся у Stylix.
-- [modules/features/home.nix](./modules/features/home.nix) задаёт Noctalia `source = "builtin"`, `builtin = "Gruvbox"`, `shell_mode = "follow"`, синхронизацию color-scheme и built-in шаблоны GTK 3/4, Kitty и Umbriel.
+- [modules/features/stylix.nix](./modules/features/stylix.nix) включает Stylix с `autoEnable = true`, тёмной полярностью и Gruvbox Dark Hard; GTK, Kitty, Noctalia, Starship, Neovim, Qt, Fish, bat, btop и fzf targets выключены.
+- [modules/features/home.nix](./modules/features/home.nix) задаёт Noctalia `source = "builtin"`, `builtin = "Gruvbox"`, `shell_mode = "follow"`, синхронизацию color-scheme и built-in шаблоны GTK 3/4, Qt, Kitty, Umbriel и btop.
 - Kitty и Umbriel конфиги продолжают генерироваться Home Manager; Noctalia-файлы подключены декларативными include. GTK4 больше не закреплён за темой Stylix. Starship использует обычные ANSI-цвета Kitty, а Neovim остаётся на `gruvbox-material`.
-- [common.nix](./common.nix) включает `adw-gtk3`, требуемую Noctalia GTK templates, а также `dconf` и GTK/GNOME portal backends; [modules/features/home.nix](./modules/features/home.nix) устанавливает `GTK_USE_PORTAL=1`.
+- [common.nix](./common.nix) включает `adw-gtk3`, требуемую Noctalia GTK templates, а также `dconf` и GTK/GNOME portal backends; [modules/features/noctalia.nix](./modules/features/noctalia.nix) включает Qt integration, `qt6ct` и `QT_QPA_PLATFORMTHEME=qt6ct`; [modules/features/home.nix](./modules/features/home.nix) устанавливает `GTK_USE_PORTAL=1`.
 - Noctalia в `flake.lock` закреплён на `e0a4374110154eda3c0d012f70a4e375f0f33a27`; в этой версии присутствуют built-in шаблоны GTK 3/4, Kitty, Qt, Umbriel и других приложений.
 
 GUI overrides Noctalia хранятся в `~/.local/state/noctalia/settings.toml` и перекрывают значения по умолчанию из Home Manager; пользовательский выбор режима не должен сбрасываться обычной активацией. Конфигурация ещё не проверена сборкой и сменой палитры в запущенной VM.
@@ -26,15 +26,18 @@ GUI overrides Noctalia хранятся в `~/.local/state/noctalia/settings.tom
 | GTK / приложения, читающие portal preference | Синхронизировать `org.gnome.desktop.interface color-scheme` | Реакция зависит от приложения; некоторым нужен перезапуск |
 | GTK 3/4 | Включить соответствующие built-in templates Noctalia | Следует убрать конфликтующую статическую тему; GTK-приложения иногда нужно перезапустить |
 | Umbriel и Kitty | Включить built-in templates, присутствующие в закреплённой версии | Нужно сохранить ровно одного владельца конфигов и корректно подключить сгенерированный файл |
-| Qt | Сейчас остаётся под Stylix/Kvantum | Noctalia template требует Qt6 theme engine и настройки `QT_QPA_PLATFORMTHEME`; они не подключены и не проверены в этой сборке |
+| Qt6 | Qt6ct + Noctalia `qt` template | Один раз выбрать `noctalia` в qt6ct → Appearance → Color scheme; Qt-приложения нужно перезапустить после смены палитры. Qt5 сейчас не настроен; KDE-приложения требуют отдельной интеграции |
+| btop на ThinkPad | Noctalia built-in template | Требует перезапуска, если уже запущен |
 | Starship | Следует за Kitty через стандартные ANSI-цвета | Не имеет собственного built-in template; вне Kitty палитра зависит от используемого терминала |
+| bat и fzf | Используют ANSI-цвета текущего терминала | Это непрямое наследование палитры; отдельного built-in template нет |
 | Neovim | Остаётся на `gruvbox-material` | Built-in template нет; для runtime-переключения потребуется отдельный механизм |
 | Обои | Выбрать режимозависимые каталоги обоев в Noctalia | Сейчас задан один путь к placeholder-изображению |
-| Курсор, иконки, шрифты и остальные приложения | Возможно только при поддержке приложением/отдельном решении | Noctalia mode сам по себе не переключает все ресурсы темы |
+| Курсор, иконки и шрифты | Остаются за Stylix/Home Manager | Noctalia mode не переключает эти ресурсы |
+| TTY2 / kernel console | Остаётся на Base16 Gruvbox Dark Hard от Stylix | Noctalia работает только в графической сессии |
 
 ### Палитры и выбор GTK4
 
-Выбрана встроенная палитра Noctalia Gruvbox, так как она предоставляет dark и light варианты. Это близкая, но не точная копия Stylix Gruvbox Dark Hard. Stylix-палитра остаётся для Qt и других статичных целей. `mode` переключается в Noctalia UI; `shell_mode = "follow"` синхронно меняет shell, а `sync_color_scheme = true` сообщает системную схему приложениям, которые её читают.
+Выбрана встроенная палитра Noctalia Gruvbox, так как она предоставляет dark и light варианты. Это близкая, но не точная копия Stylix Gruvbox Dark Hard. Qt6 получает палитру Noctalia через свой template; базовая палитра Stylix остаётся статичной для kernel console (TTY). `mode` переключается в Noctalia UI; `shell_mode = "follow"` синхронно меняет shell, а `sync_color_scheme = true` сообщает системную схему приложениям, которые её читают.
 
 Динамическую GTK-тему применяет встроенный Noctalia hook: он переключает `adw-gtk3` / `adw-gtk3-dark`, записывает CSS и обновляет color-scheme. GTK Stylix target выключен, а `gtk.gtk4.theme` не фиксируется Home Manager.
 
@@ -44,7 +47,7 @@ Noctalia Kitty template записывает `~/.config/kitty/themes/noctalia.co
 
 Ключевой риск — одновременная генерация одного файла Stylix/Home Manager и запись в него шаблоном Noctalia. HM часто создаёт ссылки в Nix store, а runtime-шаблону нужны writable пути и возможность изменять/подключать файлы.
 
-Правило: у каждого динамически управляемого приложения один источник runtime-темы — Noctalia. Для GTK, Kitty и Noctalia отключены конфликтующие Stylix targets; для Starship и Neovim targets отключены, чтобы собственные/ANSI настройки не конкурировали со Stylix. Qt/Kvantum, шрифты и курсор остаются у Stylix; набор GTK-значков задаёт Home Manager. Перед добавлением новых шаблонов проверять pinned версии и не генерировать один конфиг одновременно через Stylix, Home Manager и Noctalia.
+Правило: у каждого динамически управляемого приложения один источник runtime-темы — Noctalia. Для GTK, Kitty, Noctalia, Qt, Fish, bat, btop, fzf, Starship и Neovim отключены конфликтующие Stylix targets. Qt6 получает Noctalia palette через qt6ct; приложения могут требовать перезапуска. Шрифты и курсор остаются у Stylix, набор GTK-значков задаёт Home Manager, Neovim пока использует статическую `gruvbox-material`. Перед добавлением новых шаблонов проверять pinned версии и не генерировать один конфиг одновременно через Stylix, Home Manager и Noctalia.
 
 Noctalia разделяет декларативную конфигурацию в `~/.config/noctalia/` и GUI overrides в `~/.local/state/noctalia/settings.toml`. Второй файл загружается последним, поэтому действие пользователя в GUI может сохраняться поверх базовых настроек Home Manager. Его следует считать runtime-состоянием Noctalia: не включать в Git, не генерировать поверх него и не удалять при обычном обновлении системы.
 
@@ -52,7 +55,7 @@ Noctalia разделяет декларативную конфигурацию 
 
 1. **Проверить в VMware VM:** сборку, вход, GTK 3/4, Kitty, Umbriel, переключение dark/light и сохранение GUI override после повторного применения конфигурации.
 2. Проверить Starship в Kitty после переключения палитры; TTY2 намеренно не входит в эту проверку.
-3. Убедиться, что Qt/Kvantum и Neovim остаются читаемыми в обоих режимах, хотя их собственные цвета не переключаются.
+3. Убедиться, что Qt6ct получает палитру Noctalia в обоих режимах после перезапуска Qt-приложений; отдельно проверить Neovim, который пока остаётся на статической `gruvbox-material`.
 4. После успешной VM-проверки повторить на ThinkPad и синхронизировать этот документ с фактическим поведением.
 
 ## Проверки и критерии готовности

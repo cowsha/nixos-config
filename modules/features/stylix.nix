@@ -11,10 +11,15 @@
     image = ../../assets/wallpaper.png;
 
     targets = {
+      bat.enable = false;
+      btop.enable = false;
+      fish.enable = false;
+      fzf.enable = false;
       gtk.enable = false;
       kitty.enable = false;
       neovim.enable = false;
       noctalia.enable = false;
+      qt.enable = false;
       starship.enable = false;
     };
 
