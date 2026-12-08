@@ -25,7 +25,10 @@ in
   programs.umbriel = {
     enable = true;
     settings = {
-      general.autostart = [ "noctalia" ];
+      general = {
+        autostart = [ "noctalia" ];
+        mod_key = "Alt";
+      };
       layout = {
         mode = "scrolling";
         gap = 5;
