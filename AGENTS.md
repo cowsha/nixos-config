@@ -44,7 +44,9 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 **Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; этот autostart — единственный способ запуска Noctalia. Не включать одновременно Noctalia systemd service: в текущей связке Umbriel/Noctalia его ordering с `umbriel-session.target` и `graphical-session.target` создаёт systemd ordering cycle. Umbriel запускает autostart-команды после публикации окружения сессии.
 
-**Stylix и шрифты.** Системная тема объявлена отдельно в `stylix.nix`; интеграция Stylix автоматически настраивает Noctalia palette и wallpaper, поэтому не дублировать `programs.noctalia.settings.theme` или `customPalettes` в `home.nix`. Шрифт JetBrainsMono Nerd Font устанавливается Stylix и явно выбран для Kitty в Home Manager. Starship лишь выводит символы; графический терминал должен использовать Nerd Font, а TTY может не иметь нужных glyphs. В том же модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
+**Stylix и шрифты.** Системная тема объявлена отдельно в `stylix.nix`; интеграция Stylix автоматически настраивает Noctalia palette и wallpaper, поэтому не дублировать `programs.noctalia.settings.theme` или `customPalettes` в `home.nix`. Stylix upstream пока маркирует master как 26.11, тогда как текущие nixpkgs/Home Manager unstable уже 27.05; поэтому `stylix.enableReleaseChecks` выключен до появления соответствующей ветки Stylix. Stylix следует за корневым nixpkgs. Шрифт JetBrainsMono Nerd Font устанавливается Stylix и явно выбран для Kitty в Home Manager. Starship лишь выводит символы; графический терминал должен использовать Nerd Font, а TTY может не иметь нужных glyphs. В том же модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
+
+**PipeWire JACK.** Не включать `services.pipewire.jack.enable`: он добавляет глобальный `LD_LIBRARY_PATH` и помечен deprecated. JACK-совместимость доступна через `pkgs.pipewire.jack`, который предоставляет `pw-jack`; запускай через него только приложения, которым нужен JACK.
 
 **Fish aliases и каталог flake.** Fish aliases используют `~/nixos-config` как корень flake:
 
@@ -131,6 +133,8 @@ git diff --check
 ```
 
 Не запускать `nix-collect-garbage -d` как тест сборки: команда удаляет старые поколения/неиспользуемые store paths и уменьшает доступность отката. Nix-конфигурацию не коммитить как проверенную, если Nix parser/evaluator недоступен; отметить непроверенный статус и причину.
+
+В Codespaces не запускай `nix flake check`, `nix build`, `nixos-rebuild` или другие Nix evaluation/build команды: они расходуют ограниченное место, время и лимиты среды. Ограничивайся статической проверкой diff; команды Nix для проверки и активации передавай пользователю для запуска на целевой машине.
 
 ### Очистка диска в Codespaces
 

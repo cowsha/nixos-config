@@ -31,8 +31,8 @@
     enable = true;
     pulse.enable = true;
     alsa.enable = true;
-    jack.enable = true;
   };
+  environment.systemPackages = [ pkgs.pipewire.jack ];
 
   # 4. Окружение и шрифты
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];

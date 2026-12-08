@@ -3,6 +3,8 @@
 
   stylix = {
     enable = true;
+    # Upstream Stylix master is still marked 26.11 while unstable is 27.05.
+    enableReleaseChecks = false;
     autoEnable = true;
     polarity = "dark";
     base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
