@@ -279,12 +279,11 @@ sudo nixos-rebuild switch --rollback
 ```bash
 sudo journalctl -b -u greetd.service --no-pager -n 100
 journalctl --user -b -u umbriel.service --no-pager -n 100
-journalctl --user -b -u noctalia.service --no-pager -n 100
 tail -n 100 ~/.cache/umbriel/umbriel.log
 tail -n 100 ~/.cache/umbriel/umbriel-stderr.log
 ```
 
-Если Noctalia завершается после запуска, проверь `systemctl --user status noctalia.service --no-pager -l`. Его Home Manager service привязан к `umbriel-session.target`, чтобы запускаться и останавливаться вместе с сессией compositor.
+Noctalia запускается через Umbriel autostart; отдельный `noctalia.service` в этой конфигурации не ожидается. Если панель не появляется, проверь журналы Umbriel и наличие `general.autostart = [ "noctalia" ]` в `~/.config/umbriel/config.toml`.
 
 Если после успешного входа снова появляется `tuigreet`, убедись, что greetd запускает штатный `start-umbriel`. У бинарника Umbriel нет аргумента `--cmd`; вызов с ним завершается показом справки и сразу возвращает к greeter.
 

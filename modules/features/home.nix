@@ -15,8 +15,6 @@ in
 
   stylix.enable = true;
 
-  wayland.systemd.target = "umbriel-session.target";
-
   # Переменные окружения и пакеты
   home.sessionVariables = {
     XDG_CURRENT_DESKTOP = "umbriel";
@@ -41,7 +39,7 @@ in
 
   programs.noctalia = {
     enable = true;
-    systemd.enable = true;
+    systemd.enable = false;
     extraPackages = [ pkgs.wl-clipboard pkgs.grim pkgs.slurp ];
     customPalettes.Stylix = {
       version = 2;

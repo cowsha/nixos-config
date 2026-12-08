@@ -25,7 +25,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `hosts/vm/disko.nix` — GPT-разметка `/dev/sda`: EFI 256 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/vm/hardware.nix` — redistributable firmware.
 - `modules/features/desktop-apps.nix` — системные ThinkPad-приложения и Thunar с плагинами; подключается только к `thinkpad`.
-- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia, их systemd target, Kitty с JetBrainsMono Nerd Font, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
+- `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia с запуском через Umbriel autostart, Kitty с JetBrainsMono Nerd Font, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
 - `modules/features/noctalia.nix` — Noctalia NixOS-модуль и recommended services.
 - `modules/features/stylix.nix` — Stylix NixOS-модуль, общий Stylix Home Manager module и базовая Gruvbox Dark Hard палитра, шрифты, курсор и wallpaper.
 - `modules/features/umbriel.nix` — Umbriel NixOS-модуль и его системное включение.
@@ -42,7 +42,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 ## Архитектурные решения
 
-**Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; desktop ID задаётся как `umbriel`. Home Manager Wayland services используют `umbriel-session.target`, чтобы Noctalia запускалась и завершалась вместе с сессией compositor.
+**Umbriel + Noctalia.** Umbriel — единственный compositor; Noctalia предоставляет desktop shell, панель, уведомления и launcher. NixOS-модули включены через `umbriel.nix` и `noctalia.nix`, пользовательские параметры находятся в `home.nix`. В Umbriel настроен `general.autostart = [ "noctalia" ]`; этот autostart — единственный способ запуска Noctalia. Не включать одновременно Noctalia systemd service: в текущей связке Umbriel/Noctalia его ordering с `umbriel-session.target` и `graphical-session.target` создаёт systemd ordering cycle. Umbriel запускает autostart-команды после публикации окружения сессии.
 
 **Stylix и шрифты.** Системная тема объявлена отдельно в `stylix.nix`, а Noctalia palette в `home.nix` строится из Base16 цветов Stylix. Шрифт JetBrainsMono Nerd Font устанавливается Stylix и явно выбран для Kitty в Home Manager. Starship лишь выводит символы; графический терминал должен использовать Nerd Font, а TTY может не иметь нужных glyphs. В том же модуле Starship имеет ручные цвета, а Neovim выбирает `gruvbox-material`; не предполагать, что все приложения автоматически используют один набор цветов.
 
@@ -70,7 +70,7 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 
 Если меняется greetd-команда или frontend, сохраните интерактивную аутентификацию и передачу управления Umbriel после входа. На новых хостах заменяйте общий временный пароль на индивидуальный секрет Agenix.
 
-Диагностика: перейти на TTY через `Ctrl`+`Alt`+`F2`, проверить `systemctl status greetd` и `sudo journalctl -b -u greetd.service`. Ошибки Noctalia из пользовательской systemd-сессии смотреть через `journalctl --user -b -u noctalia.service`. Проверять фактический process user и environment, а не предполагать, что процесс greeter принадлежит `cowsha`.
+Диагностика: перейти на TTY через `Ctrl`+`Alt`+`F2`, проверить `systemctl status greetd` и `sudo journalctl -b -u greetd.service`; журналы запуска Umbriel смотреть через `journalctl --user -b -u umbriel.service`. Noctalia запускается как Umbriel autostart, отдельный `noctalia.service` в этой конфигурации не ожидается. Проверять фактический process user и environment, а не предполагать, что процесс greeter принадлежит `cowsha`.
 
 ## Пользователи, пароль и Agenix
 
