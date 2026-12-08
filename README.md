@@ -120,7 +120,7 @@ cd ~/nixos-config
 
 Все три команды используют flake в `~/nixos-config`. Пример: `nix-build-vm` применяет изменения к текущей VM; запускай только тот профиль, который соответствует этой машине.
 
-В VMware Umbriel использует `Alt` как `Mod`, чтобы Windows-host не перехватывал Super: `Alt+Return` запускает Kitty, `Alt+R` открывает launcher Noctalia. Starship выводит символы, но не выбирает шрифт: их отображает терминал. В конфигурации Kitty явно использует `JetBrainsMono Nerd Font`; набор шрифтов также задаётся Stylix. Nerd Font glyphs могут отсутствовать в TTY или в терминале с другим шрифтом.
+В конфигурации Umbriel `Mod` не переопределён; `Mod+Return` запускает Kitty, `Mod+R` открывает launcher Noctalia. Starship выводит символы, но не выбирает шрифт: их отображает терминал. В конфигурации Kitty явно использует `JetBrainsMono Nerd Font`; набор шрифтов также задаётся Stylix. Nerd Font glyphs могут отсутствовать в TTY или в терминале с другим шрифтом.
 
 ### 1. Создай ключ на Windows
 
@@ -277,8 +277,11 @@ sudo nixos-rebuild switch --rollback
 **Не запускается экран или рабочий стол.** Перейди на TTY через `Ctrl`+`Alt`+`F2` и проверь службы:
 
 ```bash
+systemctl --user status umbriel.service --no-pager
+pgrep -a -u "$USER" -f 'umbriel|noctalia|kitty'
 sudo journalctl -b -u greetd.service --no-pager -n 100
 journalctl --user -b -u umbriel.service --no-pager -n 100
+journalctl --user -b --no-pager | grep -Ei 'noctalia|umbriel|wayland|drm|gbm|error' | tail -n 100
 tail -n 100 ~/.cache/umbriel/umbriel.log
 tail -n 100 ~/.cache/umbriel/umbriel-stderr.log
 ```
