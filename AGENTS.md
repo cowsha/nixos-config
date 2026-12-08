@@ -17,14 +17,14 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 - `secrets/.gitkeep` — сохраняет пустую папку секретов в Git. Реальных секретов сейчас нет.
 - `flake.nix` — Flake inputs, публичные `nixosModules`, две `nixosConfigurations`, общая переменная `user = "cowsha"` и Home Manager конфигурация.
 - `flake.lock` — закреплённые версии Flake inputs; содержит Agenix и синхронизирован с текущими inputs в `flake.nix`.
-- `common.nix` — Agenix module import, загрузчик, сеть, локаль, PipeWire, Fish, порталы, Nix GC, учётная запись, Podman, DBus, GVFS, zram, TRIM, Btrfs scrub, greetd и системное состояние `24.11`.
+- `common.nix` — Agenix module import, загрузчик, сеть, локаль, PipeWire, Fish, Thunar с File Roller и плагинами, порталы, Nix GC, учётная запись, Podman, DBus, GVFS, zram, TRIM, Btrfs scrub, greetd и системное состояние `24.11`.
 - `hosts/thinkpad/default.nix` — redistributable firmware, AMD microcode, TLP (с отключённым power-profiles-daemon) и `GSK_RENDERER`.
 - `hosts/thinkpad/disko.nix` — GPT-разметка `/dev/nvme0n1`: EFI 512 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/thinkpad/hardware.nix` — модуль ядра `kvm-amd`.
 - `hosts/vm/default.nix` — VMware guest support (устанавливает Open VM Tools), VMware video driver, SSH, порт 22 и программный Mesa renderer, заданный для проверки без VMware 3D acceleration.
 - `hosts/vm/disko.nix` — GPT-разметка `/dev/sda`: EFI 256 МБ и Btrfs root с `@`, `@home`, `@nix`.
 - `hosts/vm/hardware.nix` — redistributable firmware.
-- `modules/features/desktop-apps.nix` — системные ThinkPad-приложения и Thunar с плагинами; подключается только к `thinkpad`.
+- `modules/features/desktop-apps.nix` — дополнительные ThinkPad-приложения; подключается только к `thinkpad`.
 - `modules/features/home.nix` — общий Home Manager: Umbriel, Noctalia с запуском через Umbriel autostart, Kitty с JetBrainsMono Nerd Font, стилизация Noctalia из Stylix colors, wallpaper, Fish/plugins, Starship, Neovim, bat, eza, fzf, zoxide и aliases.
 - `modules/features/noctalia.nix` — Noctalia NixOS-модуль и recommended services.
 - `modules/features/stylix.nix` — Stylix NixOS-модуль, общий Stylix Home Manager module и базовая Gruvbox Dark Hard палитра, шрифты, курсор и wallpaper.
@@ -61,6 +61,8 @@ Flake поддерживает два профиля NixOS на `x86_64-linux`: 
 **zram и Btrfs.** Оба установленных хоста включают zram, TRIM и Btrfs scrub. Btrfs использует `compress=zstd:3` и `noatime`; отдельного swapfile subvolume нет. Это настройки ресурса/накопителя, а не замена резервным копиям.
 
 **Podman.** Включён `virtualisation.podman.enable`; пользователь добавлен в группу `podman`. Docker daemon и группа `docker` не настраиваются.
+
+**Thunar.** Thunar и File Roller с archive, volume и VCS-плагинами включены в обоих профилях из `common.nix`. Пакеты `ffmpegthumbnailer`, `poppler` и `libgsf` остаются в ThinkPad-only `desktop-apps.nix`; они нужны только для соответствующих типов миниатюр в Tumbler и не являются обязательными для запуска Thunar.
 
 **Immutable users.** `users.mutableUsers = false` делает декларативную NixOS-конфигурацию источником истины для паролей и пользователей. `common.nix` задаёт открытый временный `initialPassword = "changeme"` для всех профилей, чтобы разрешить первый вход. При следующей активации он также заменит пароль существующей установки. Это публичный пароль только для установки и локальной проверки; заменить его через Agenix до постоянного или сетевого использования. При подключении `hashedPasswordFile` удалить `initialPassword`; `passwd` не является постоянной сменой пароля.
 
@@ -106,7 +108,7 @@ Agenix подключён через `inputs.agenix.nixosModules.default` в `co
 
 **Общие параметры.** `common.nix` задаёт `networking.hostName = "tartarus"` для обоих профилей; две одновременно запущенные системы могут конфликтовать в сети. `system.stateVersion` и `home.stateVersion` — `24.11`; менять их только как отдельную миграцию после изучения документации NixOS/Home Manager.
 
-`modules/features/home.nix` применяется к обоим профилям и устанавливает Kitty, которую Umbriel запускает по `Mod+Return`; Kitty использует JetBrainsMono Nerd Font. Домашние программы Home Manager устанавливаются для обоих профилей; VM не означает полностью минимальный Home Manager. `desktop-apps.nix` содержит ThinkPad-only приложения, не включающие Kitty.
+`modules/features/home.nix` применяется к обоим профилям и устанавливает Kitty, которую Umbriel запускает по `Mod+Return`; Kitty использует JetBrainsMono Nerd Font. Домашние программы Home Manager устанавливаются для обоих профилей; VM не означает полностью минимальный Home Manager. `desktop-apps.nix` содержит только ThinkPad-only приложения, не включающие Kitty или Thunar.
 
 `assets/wallpaper.png` является входом Stylix и Noctalia, но текущий бинарник очень маленький и визуально выглядит как placeholder. `flake.lock` синхронизирован с `flake.nix`: Agenix добавлен, неиспользуемые SOPS-записи удалены. Перед изменением inputs выполните `nix flake lock`, проверьте diff и запустите `nix flake check`.
 

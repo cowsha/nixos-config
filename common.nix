@@ -24,7 +24,7 @@
     keyMap = "us";
   };
 
-  # 3. Графика и звук
+  # 3. Графика, звук и файловый менеджер
   hardware.graphics.enable = true;
   security.rtkit.enable = true;
   services.pipewire = {
@@ -32,12 +32,21 @@
     pulse.enable = true;
     alsa.enable = true;
   };
-  environment.systemPackages = [ pkgs.pipewire.jack ];
+  environment.systemPackages = with pkgs; [
+    pipewire.jack
+    file-roller
+  ];
 
-  # 4. Окружение и шрифты
-  fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs; [
+      thunar-archive-plugin
+      thunar-volman
+      thunar-vcs-plugin
+    ];
+  };
 
-  # 5. Пакеты (Общие для всех машин)
+  # 4. Общие пакеты
   # Системные модули программ
   programs.fish.enable = true;
   programs.zoxide.enable = true;
@@ -51,7 +60,7 @@
   extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 };
 
-  # 6. Настройки Nix и оптимизация системы 
+  # 5. Настройки Nix и оптимизация системы
   nix.settings.auto-optimise-store = true;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nixpkgs.config.allowUnfree = true;
@@ -70,7 +79,7 @@
     # };
   };
 
-  # 7. Настройка пользователя
+  # 6. Настройка пользователя
   users.mutableUsers = false;
   _module.args.username = user;
   # Общий временный пароль заменить через Agenix до постоянного использования.
@@ -92,7 +101,7 @@
 
   virtualisation.podman.enable = true;
 
-  # 8. Системные сервисы
+  # 7. Системные сервисы
   services.dbus.enable = true;
   services.dbus.packages = [ pkgs.gsettings-desktop-schemas ]; # Cхемы для работы GTK настроек
   services.dbus.implementation = "broker";                     # Порталы ждут появления графики
@@ -102,7 +111,7 @@
   services.fstrim.enable = true;                               # Выполняет TRIM раз в неделю
   services.btrfs.autoScrub.enable = true;
   
-  # 9. GREETD (запуск Umbriel)
+  # 8. GREETD (запуск Umbriel)
   services.greetd = {
     enable = true;
     settings = {

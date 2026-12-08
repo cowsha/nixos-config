@@ -300,4 +300,4 @@ Noctalia запускается через Umbriel autostart; отдельный
 - Шифрование диска не включено. Agenix защищает секрет в Git, но не данные на украденном незашифрованном диске.
 - VM открывает SSH на порту 22 с парольной аутентификацией. Используй её только в NAT без проброса портов.
 - Оба профиля сейчас используют hostname `tartarus`; при одновременной работе задай им разные имена в `common.nix` и host-модулях.
-- `common.nix` содержит общие службы и настройки. ThinkPad-приложения находятся в `modules/features/desktop-apps.nix`; домашние программы и тему см. в `modules/features/home.nix` и `modules/features/stylix.nix`.
+- `common.nix` содержит общие службы, Thunar с File Roller и плагинами. ThinkPad-only приложения находятся в `modules/features/desktop-apps.nix`; домашние программы и тему см. в `modules/features/home.nix` и `modules/features/stylix.nix`.
