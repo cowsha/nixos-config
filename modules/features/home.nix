@@ -6,7 +6,6 @@ in
   imports = [
     inputs.umbriel.homeModules.default
     inputs.noctalia.homeModules.default
-  # ./terminal-sequences.nix #темы noctalia
   ];
 
   home.username = username;
@@ -52,49 +51,73 @@ in
         gap = 5;
       };
             keybinds = {
-        # --- Запуск приложений и меню ---
-        "Mod" = "spawn:noctalia msg panel-toggle launcher"; # Открыть/закрыть лаунчер Noctalia
-        "Mod+Return" = "spawn:kitty";                       # Запустить терминал Kitty
-        "Mod+Q" = "window-close";                           # Закрыть активное окно
-        "Mod+Escape" = "quit";                              # Выйти из Umbriel (с подтверждением)
+        # --- 🚀 Запуск приложений и системные ---
+        "Mod" = "spawn noctalia msg panel-toggle launcher";       # Открыть/закрыть лаунчер Noctalia
+        "Mod+Return" = "spawn kitty";                             # Запустить терминал Kitty
+        "Mod+Escape" = "quit";                                    # Выйти из Umbriel (с подтверждением)
+        "Mod+Shift+Escape" = "shortcuts-inhibit-toggle";          # Вкл/выкл режим сквозных горячих клавиш
 
-        # --- Навигация по окнам ---
-        "Mod+F1" = "cycle-window-focus";                    # Циклическое переключение фокуса
-        "Mod+H" = "window-focus-left";                      # Фокус на окно слева
-        "Mod+J" = "window-focus-down";                      # Фокус на окно снизу
-        "Mod+K" = "window-focus-up";                        # Фокус на окно сверху
-        "Mod+L" = "window-focus-right";                     # Фокус на окно справа
-        "Mod+Left" = "window-focus-left";                   # (Альтернатива) Фокус влево
-        "Mod+Down" = "window-focus-down";                   # (Альтернатива) Фокус вниз
-        "Mod+Up" = "window-focus-up";                       # (Альтернатива) Фокус вверх
-        "Mod+Right" = "window-focus-right";                 # (Альтернатива) Фокус вправо
+        # --- 🪟 Управление фокусом окон ---
+        "Mod+H" = "window-focus-left";                            # Фокус на окно слева
+        "Mod+J" = "window-focus-down";                            # Фокус на окно снизу
+        "Mod+K" = "window-focus-up";                              # Фокус на окно сверху
+        "Mod+L" = "window-focus-right";                           # Фокус на окно справа
+        "Mod+Left" = "window-focus-left";                         # (Альтернатива) Фокус влево
+        "Mod+Down" = "window-focus-down";                         # (Альтернатива) Фокус вниз
+        "Mod+Up" = "window-focus-up";                             # (Альтернатива) Фокус вверх
+        "Mod+Right" = "window-focus-right";                       # (Альтернатива) Фокус вправо
+        "Mod+F1" = "cycle-window-focus";                          # Циклическое переключение фокуса
 
-        # --- Перемещение и изменение размеров окон ---
-        "Mod+Shift+H" = "column-move-left";                 # Переместить колонку влево
-        "Mod+Shift+L" = "column-move-right";                # Переместить колонку вправо
-        "Mod+Shift+Up" = "window-move-up";                  # Переместить окно вверх
-        "Mod+Shift+Down" = "window-move-down";              # Переместить окно вниз
-        "Mod+Comma" = "consume-left";                       # Поглотить окно слева в текущую колонку
-        "Mod+Period" = "consume-right";                     # Поглотить окно справа в текущую колонку
-        "Mod+R" = "cycle-width";                            # Циклически менять ширину колонки
-        "Mod+F" = "toggle-fullscreen";                      # Переключить полноэкранный режим
+        # --- 📐 Перемещение окон и колонок ---
+        "Mod+Shift+H" = "column-move-left";                       # Переместить колонку влево
+        "Mod+Shift+L" = "column-move-right";                      # Переместить колонку вправо
+        "Mod+Shift+Up" = "window-move-up";                        # Переместить окно вверх
+        "Mod+Shift+Down" = "window-move-down";                    # Переместить окно вниз
+        "Mod+Comma" = "consume-left";                             # Поглотить левое окно в колонку
+        "Mod+Period" = "consume-right";                           # Поглотить правое окно в колонку
+        "Mod+R" = "cycle-width";                                  # Циклически менять ширину колонки
+        "Mod+F" = "toggle-fullscreen";                            # Переключить полноэкранный режим
 
-        # --- Управление окнами и рабочими столами ---
-        "Mod+T" = "toggle-floating";                        # Сделать окно плавающим / вернуть в тайлинг
-        "Mod+P" = "toggle-pin";                             # Закрепить окно (pin)
-        "Mod+W" = "toggle-tabs";                            # Переключить вкладки для колонки
-        "Mod+O" = "overview-toggle";                        # Открыть/закрыть обзор всех окон
-        "Mod+1" = "workspace-switch 1";                     # Переключиться на рабочий стол 1
-        "Mod+2" = "workspace-switch 2";                     # Переключиться на рабочий стол 2
-        "Mod+3" = "workspace-switch 3";                     # Переключиться на рабочий стол 3
-        # ... и так далее до 9
-        "Mod+Shift+1" = "workspace-move-and-follow 1";      # Переместить окно на рабочий стол 1 и перейти
-        "Mod+Shift+2" = "workspace-move-and-follow 2";      # Переместить окно на рабочий стол 2 и перейти
-        "Mod+Shift+3" = "workspace-move-and-follow 3";      # Переместить окно на рабочий стол 3 и перейти
-        # ... и так далее до 9
+        # --- 📑 Управление окнами и вкладками ---
+        "Mod+Q" = "window-close";                                 # Закрыть активное окно
+        "Mod+T" = "toggle-floating";                              # Сделать окно плавающим / вернуть в тайлинг
+        "Mod+P" = "toggle-pin";                                   # Закрепить окно (pin)
+        "Mod+W" = "toggle-tabs";                                  # Переключить вкладки для колонки
+        "Mod+O" = "overview-toggle";                              # Открыть/закрыть обзор всех окон
+        "Mod+A" = "window-set-primary-extent 0.333";              # Установить ширину окна на 1/3
+        "Mod+S" = "window-set-primary-extent 0.5";                # Установить ширину окна на 1/2
+        "Mod+D" = "window-set-primary-extent 0.667";              # Установить ширину окна на 2/3
+        "Mod+Minus" = "window-modify-primary-extent -0.02";       # Уменьшить ширину окна
+        "Mod+Equal" = "window-modify-primary-extent +0.02";       # Увеличить ширину окна
 
-        # --- Мышь и прокрутка (требуют модификатора) ---
-        "Mod+MouseMiddle" = "layout-scroll-drag";           # Прокрутка макета зажатой средней кнопкой мыши
+        # --- 🖥️ Рабочие столы ---
+        "Mod+1" = "workspace-switch 1";                           # Переключиться на рабочий стол 1
+        "Mod+2" = "workspace-switch 2";                           # Переключиться на рабочий стол 2
+        "Mod+3" = "workspace-switch 3";                           # Переключиться на рабочий стол 3
+        "Mod+4" = "workspace-switch 4";                           # Переключиться на рабочий стол 4
+        "Mod+5" = "workspace-switch 5";                           # Переключиться на рабочий стол 5
+        "Mod+6" = "workspace-switch 6";                           # Переключиться на рабочий стол 6
+        "Mod+7" = "workspace-switch 7";                           # Переключиться на рабочий стол 7
+        "Mod+8" = "workspace-switch 8";                           # Переключиться на рабочий стол 8
+        "Mod+9" = "workspace-switch 9";                           # Переключиться на рабочий стол 9
+        "Mod+Shift+1" = "workspace-move-and-follow 1";            # Переместить окно на рабочий стол 1 и перейти
+        "Mod+Shift+2" = "workspace-move-and-follow 2";            # Переместить окно на рабочий стол 2 и перейти
+        "Mod+Shift+3" = "workspace-move-and-follow 3";            # Переместить окно на рабочий стол 3 и перейти
+
+        # --- 🖱️ Управление мышью ---
+        "Mod+MouseMiddle" = "layout-scroll-drag";                 # Прокрутка макета зажатой средней кнопкой мыши
+        "Mod+WheelUp" = "window-focus-left";                      # Фокус на окно слева (колесо мыши)
+        "Mod+WheelDown" = "window-focus-right";                   # Фокус на окно справа (колесо мыши)
+
+        # --- 🔊 Мультимедиа и яркость (через Noctalia) ---
+        "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up"; allow_when_locked = true; };   # Громкость +
+        "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down"; allow_when_locked = true; }; # Громкость -
+        "XF86AudioMute" = { action = "spawn noctalia msg volume-mute"; allow_when_locked = true; repeat = false; }; # Без звука
+        "XF86AudioPlay" = { action = "spawn noctalia msg media toggle"; allow_when_locked = true; repeat = false; }; # Воспроизведение/Пауза
+        "XF86AudioNext" = { action = "spawn noctalia msg media next"; allow_when_locked = true; };        # Следующий трек
+        "XF86AudioPrev" = { action = "spawn noctalia msg media previous"; allow_when_locked = true; };    # Предыдущий трек
+        "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up"; allow_when_locked = true; };   # Яркость +
+        "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down"; allow_when_locked = true; }; # Яркость -
       };
     };
   };
