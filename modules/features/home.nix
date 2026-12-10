@@ -12,29 +12,6 @@ in
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "26.11";
 
-  # Настройка шрифтов и иконок
-  gtk = {
-    enable = true;
-    font = {
-      package = pkgs.nerd-fonts.jetbrains-mono;
-      name = "JetBrainsMono Nerd Font";
-      size = 11;
-    };
-    iconTheme = {
-      package = pkgs.gruvbox-plus-icons;
-      name = "Gruvbox-Plus-Dark";
-    };
-  };
-
-  # Настройка курсора
-  home.pointerCursor = {
-    package = pkgs.capitaine-cursors;
-    name = "capitaine-cursors";
-    size = 24;
-    gtk.enable = true;
-    x11.enable = true;
-  };
-
   # Переменные окружения и пакеты
   home.sessionVariables = {
     XDG_CURRENT_DESKTOP = "umbriel";
