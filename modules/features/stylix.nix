@@ -10,18 +10,19 @@
     base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
     image = ../../assets/wallpaper.png;
 
-    targets = {
-      bat.enable = false;
-      btop.enable = false;
-      fish.enable = false;
-      fzf.enable = false;
-      gtk.enable = false;
-      kitty.enable = false;
-      neovim.enable = false;
-      noctalia.enable = false;
-      qt.enable = false;
-      starship.enable = false;
-    };
+  # Human to AI: we getting rid of stylix since its getting in a way, noctalia will do all the theming
+  #  targets = {
+  #    bat.enable = false;
+  #    btop.enable = false;
+  #    fish.enable = false;
+  #    fzf.enable = false;
+  #    gtk.enable = false;
+  #    kitty.enable = false;
+  #    neovim.enable = false;
+  #    noctalia.enable = false;
+  #    qt.enable = false;
+  #    starship.enable = false;
+  #  };
 
     cursor = {
       package = pkgs.capitaine-cursors;
