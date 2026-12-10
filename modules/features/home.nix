@@ -6,7 +6,7 @@ in
   imports = [
     inputs.umbriel.homeModules.default
     inputs.noctalia.homeModules.default
-    ./terminal-sequences.nix #темы noctalia
+  # ./terminal-sequences.nix #темы noctalia
   ];
 
   home.username = username;
