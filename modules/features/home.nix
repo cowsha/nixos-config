@@ -12,14 +12,13 @@ in
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
 
-  stylix.enable = true;
-
+  # Настройка шрифтов и иконок (заменяет Stylix)
   gtk = {
     enable = true;
     font = {
-      package = config.stylix.fonts.sansSerif.package;
-      name = config.stylix.fonts.sansSerif.name;
-      size = config.stylix.fonts.sizes.applications;
+      package = pkgs.nerd-fonts.jetbrains-mono;
+      name = "JetBrainsMono Nerd Font";
+      size = 11;
     };
     iconTheme = {
       package = pkgs.gruvbox-plus-icons;
@@ -27,10 +26,11 @@ in
     };
   };
 
+  # Настройка курсора (заменяет Stylix)
   home.pointerCursor = {
-    package = config.stylix.cursor.package;
-    name = config.stylix.cursor.name;
-    size = config.stylix.cursor.size;
+    package = pkgs.capitaine-cursors;
+    name = "capitaine-cursors";
+    size = 24;
     gtk.enable = true;
     x11.enable = true;
   };
