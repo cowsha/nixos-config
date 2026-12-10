@@ -1,8 +1,10 @@
 # AGENTS.md
 
-##Temporary note from human
+## Temporary note from human
 Мы отказываемся от stylix в пользу полного котроля через noctalia. 
-Все упоминания были убраны из flake.nix
+Все упоминания stylix были убраны из flake.nix и home.nix
+modules/features/terminal-sequences.nix был создан для обновления tty тем через noctalia
+home manager upgrade to 26.11
 
 Архитектурная карта и рабочие правила для разработчиков и AI-агентов. Документация описывает фактическое состояние файлов, включая известные ограничения; она не заменяет проверку Nix-модулей.
 

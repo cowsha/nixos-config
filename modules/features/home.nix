@@ -6,13 +6,14 @@ in
   imports = [
     inputs.umbriel.homeModules.default
     inputs.noctalia.homeModules.default
+    ./terminal-sequences.nix #темы noctalia
   ];
 
   home.username = username;
   home.homeDirectory = "/home/${username}";
-  home.stateVersion = "24.11";
+  home.stateVersion = "26.11";
 
-  # Настройка шрифтов и иконок (заменяет Stylix)
+  # Настройка шрифтов и иконок
   gtk = {
     enable = true;
     font = {
@@ -26,7 +27,7 @@ in
     };
   };
 
-  # Настройка курсора (заменяет Stylix)
+  # Настройка курсора
   home.pointerCursor = {
     package = pkgs.capitaine-cursors;
     name = "capitaine-cursors";
