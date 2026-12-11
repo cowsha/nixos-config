@@ -4,9 +4,8 @@ let
 in
 {
   imports = [
-    inputs.umbriel.homeModules.default
-    inputs.noctalia.homeModules.default
     ./home-umbriel.nix 
+    inputs.noctalia.homeModules.default
   ];
 
   home.username = username;
