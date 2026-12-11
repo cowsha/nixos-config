@@ -24,13 +24,7 @@ let
     sha256 = "";
   };
 
-  # 4. Плагин Perspective Tool (релизный .aseprite-extension) --странное перенаправление
-  #perspective-tool = pkgs.fetchurl {
-  #  url = "https://github.com/smeeo/aseprite-perspective-tool/releases/latest/download/PerspectiveTool.aseprite-extension";
-  #  sha256 = "";
-  #};
-
-  # 5. Плагин FW_Templates (файл .aseprite-extension в репозитории)
+  # 4. Плагин FW_Templates (файл .aseprite-extension в репозитории)
   fw-templates = pkgs.fetchFromGitHub {
     owner = "HenryStrattonFW";
     repo = "FW_Templates";
@@ -49,9 +43,6 @@ in
 
     # Плагин TheMoldsmalPlugin
     "aseprite/extensions/moldsmal.aseprite-extension".source = "${moldsmal-plugin}/moldsmal.aseprite-extension";
-
-    # Плагин Perspective Tool
-    "aseprite/extensions/PerspectiveTool.aseprite-extension".source = perspective-tool;
 
     # Плагин FW_Templates
     "aseprite/extensions/FW_Templates.aseprite-extension".source = "${fw-templates}/FW_Templates.aseprite-extension";
