@@ -4,6 +4,7 @@ let
 in
 {
   imports = [
+    ./home-aseprite.nix
     ./home-umbriel.nix 
     inputs.noctalia.homeModules.default
   ];
