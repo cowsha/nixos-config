@@ -57,21 +57,20 @@
   programs.dconf.enable = true; # Важно для сохранения настроек тем
 
   programs.git = {
-  enable = true;
-  config = {
-    user.name = "cowsha";
-    user.email = "korvo.scuro@gmail.com";
-    "credential.helper" =
-      "!f() { echo username=cowsha; echo password=$(cat ${config.age.secrets.github_token.path}); }; f";
+    enable = true;
+    config = {
+      user.name = "cowsha";
+      user.email = "korvo.scuro@gmail.com";
+      credential.helper = "!f() { echo username=cowsha; echo password=$(cat ${config.age.secrets.github_token.path}); }; f";
+    };
   };
-};
 
   # Порталы — КРИТИЧНО для тем в Wayland
   xdg.portal = {
-  enable = true;
-  config.common.default = [ "gtk" "gnome" ]; # Явно указываем приоритет
-  extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-};
+    enable = true;
+    config.common.default = [ "gtk" "gnome" ]; # Явно указываем приоритет
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
 
   # 5. Настройки Nix и оптимизация системы
   nix.settings.auto-optimise-store = true;
