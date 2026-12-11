@@ -1,4 +1,4 @@
-{ pkgs, user, inputs,config, ... }:
+{ pkgs, user, inputs, config, ... }:
 {
   imports = [ inputs.agenix.nixosModules.default ];
 
@@ -54,8 +54,17 @@
   # Системные модули программ
   programs.fish.enable = true;
   programs.zoxide.enable = true;
-  programs.git.enable = true;
   programs.dconf.enable = true; # Важно для сохранения настроек тем
+
+  programs.git = {
+  enable = true;
+  config = {
+    user.name = "cowsha";
+    user.email = "korvo.scuro@gmail.com";
+    "credential.helper" =
+      "!f() { echo username=cowsha; echo password=$(cat ${config.age.secrets.github_token.path}); }; f";
+  };
+};
 
   # Порталы — КРИТИЧНО для тем в Wayland
   xdg.portal = {
@@ -76,12 +85,26 @@
     options = "--delete-older-than 7d";
   };
   
-  age.secrets = {
-    # user_password = {
-    #   file = ./secrets/user_password.age;
-    #   owner = user;
-    # };
+  age.identityPaths = [ "/etc/age/identity.key" ];
+
+age.secrets = {
+  user_password = {
+    file = ./secrets/user_password.age;
+    neededForUsers = true;
   };
+  github_token = {
+    file = ./secrets/github_token.age;
+    owner = user;
+    mode = "0400";
+  };
+  nix_tokens = {
+    file = ./secrets/nix_tokens.age;
+    path = "/etc/nix/access-tokens.conf";
+    mode = "0400";
+  };
+};
+
+nix.extraOptions = "!include /etc/nix/access-tokens.conf";
 
   # 6. Настройка пользователя
   users.mutableUsers = false;
@@ -89,7 +112,7 @@
   # Общий временный пароль заменить через Agenix до постоянного использования.
   users.users.${user} = {
     isNormalUser = true;
-    initialPassword = "changeme";
+    hashedPasswordFile = config.age.secrets.user_password.path;
     shell = pkgs.fish; 	#Fish shell
     extraGroups = [ 
       "wheel"           # Sudo
