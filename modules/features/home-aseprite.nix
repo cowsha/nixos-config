@@ -2,7 +2,7 @@
 { pkgs, ... }:
 let
   # 1. Тема Aseprite 95
-  aseprite-themes-repo = pkgs.fetchFromGitHub {
+  aseprite-95-repo = pkgs.fetchFromGitHub {
     owner = "thkwznk";
     repo = "aseprite-themes";
     rev = "main";
