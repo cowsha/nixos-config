@@ -13,18 +13,22 @@
   };
   networking.firewall.allowedTCPPorts = [ 22 ];
 
-  # Переменные окружения для работы Wayland (Umbriel) с 3D-ускорением в VMware
+  # Переменные окружения для стабильного программного рендеринга
   environment.sessionVariables = {
-    # Обязательно для vmwgfx, иначе курсор может быть невидимым
+    # Обязательно для vmwgfx, чтобы курсор не исчезал
     WLR_NO_HARDWARE_CURSORS = "1";
     
-    # Указываем Umbriel использовать OpenGL ES 2.0 (обход бага VMware)
-    WLR_RENDERER = "gles2";
+    # Принудительно включаем программный рендеринг (софтверный путь)
+    LIBGL_ALWAYS_SOFTWARE = "1";
+    WLR_RENDERER_ALLOW_SOFTWARE = "1";
     
-    # Исправляет черный экран в Electron/Chromium приложениях под Wayland
+    # Используем Pixman вместо llvmpipe/gles2 (дает более чистую 2D-картинку)
+    WLR_RENDERER = "pixman";
+    
+    # Исправляет черный экран в Electron/Chromium приложениях (Discord, VSCode)
     NIXOS_OZONE_WL = "1";
     
-    # Рендеринг GTK (оставляем, как было у вас)
-    GSK_RENDERER = "ngl";
+    # Используем Cairo для отрисовки GTK4 приложений (убирает артефакты)
+    GSK_RENDERER = "cairo";
   };
 }
