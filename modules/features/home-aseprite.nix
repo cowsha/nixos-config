@@ -7,7 +7,7 @@ let
     repo = "aseprite-themes";
     rev = "refs/heads/main";
     sparseCheckout = [ "Aseprite 95" ];
-    sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    sha256 = "sha256-I8/VbNYFZ9IHdSsAUrvzWGPjaXTy+GNbK8IeidQmypU=";
   };
 
   # 2. Плагин TheMoldsmalPlugin (файл .aseprite-extension в репозитории)
