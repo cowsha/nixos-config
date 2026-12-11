@@ -13,7 +13,7 @@ let
     owner = "SL0ANE";
     repo = "TheMoldsmalPlugin";
     rev = "main"; # или конкретный коммит
-    sha256 = "sha256-tOlY3MJLdRG9uDONIIRebtL3ac1RJu6uaCsBLFFfaLI=";
+    sha256 = "sha256-9a8tEwdYLUSviZrUuBSJL4cwV8G4SIHc+dN7Eohs3a0=";
   };
 in
 {
