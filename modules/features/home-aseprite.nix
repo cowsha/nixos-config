@@ -24,11 +24,11 @@ let
     sha256 = "";
   };
 
-  # 4. Плагин Perspective Tool (релизный .aseprite-extension)
-  perspective-tool = pkgs.fetchurl {
-    url = "https://github.com/smeeo/aseprite-perspective-tool/releases/latest/download/PerspectiveTool.aseprite-extension";
-    sha256 = "";
-  };
+  # 4. Плагин Perspective Tool (релизный .aseprite-extension) --странное перенаправление
+  #perspective-tool = pkgs.fetchurl {
+  #  url = "https://github.com/smeeo/aseprite-perspective-tool/releases/latest/download/PerspectiveTool.aseprite-extension";
+  #  sha256 = "";
+  #};
 
   # 5. Плагин FW_Templates (файл .aseprite-extension в репозитории)
   fw-templates = pkgs.fetchFromGitHub {
