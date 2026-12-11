@@ -25,7 +25,9 @@ in
   # Размещаем тему и расширения в правильных директориях
   xdg.configFile = {
     # Тема Windows 95
-    "aseprite/themes/Windows-95.aseprite-extension".source = win95-theme;
+    "aseprite/extensions/aseprite-95" = {
+      source = "${aseprite-95-repo}/Aseprite 95";
+      recursive = true;
 
     # Плагин TheMoldsmalPlugin
     "aseprite/extensions/moldsmal.aseprite-extension".source = "${moldsmal-plugin}/moldsmal.aseprite-extension";
