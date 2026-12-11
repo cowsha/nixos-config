@@ -31,89 +31,95 @@ in
         # ==========================================
         # 🚀 ЗАПУСК И СИСТЕМНЫЕ ДЕЙСТВИЯ
         # ==========================================
-        "Mod" = "spawn:noctalia msg panel-toggle launcher";          # Открыть/закрыть лаунчер Noctalia
-        "Mod+Return" = "spawn:kitty";                                # Запустить терминал Kitty
-        "Mod+Escape" = "session-quit";                               # Выйти из сессии (с подтверждением)
-        "Mod+Shift+Escape" = "session-quit:skip-confirmation";       # Выйти из сессии без подтверждения
-        "Mod+Shift+Slash" = "cheatsheet-toggle";                     # Показать/скрыть шпаргалку по клавишам
+        "Mod" = "spawn noctalia msg panel-toggle launcher";          # Лаунчер Noctalia
+        "Mod+Return" = "spawn kitty";                                # Терминал Kitty
+        "Mod+Escape" = "session-quit";                               # Выход (с подтверждением)
+        "Mod+Shift+Escape" = "session-quit skip-confirmation";       # Выход (без подтверждения)
+        "Mod+Shift+Slash" = "cheatsheet-toggle";                     # Шпаргалка
 
         # ==========================================
         # 🪟 ФОКУС ОКОН (НАВИГАЦИЯ)
         # ==========================================
-        "Mod+F1" = "cycle-window-focus";                             # Циклическое переключение фокуса
-        "Mod+H" = "window-focus-left";                               # Фокус на окно слева
-        "Mod+J" = "window-focus-down";                               # Фокус на окно снизу
-        "Mod+K" = "window-focus-up";                                 # Фокус на окно сверху
-        "Mod+L" = "window-focus-right";                              # Фокус на окно справа
-        "Mod+Left" = "window-focus-left";                            # (Альтернатива) Фокус влево
-        "Mod+Down" = "window-focus-down";                            # (Альтернатива) Фокус вниз
-        "Mod+Up" = "window-focus-up";                                # (Альтернатива) Фокус вверх
-        "Mod+Right" = "window-focus-right";                          # (Альтернатива) Фокус вправо
+        # Действие cycle-window-focus в документации отсутствует.
+        # Используем window-focus-next (следующее окно) и window-focus-last (предыдущее).
+        "Mod+F1" = "window-focus-next";                              # Следующее окно
+        "Mod+Shift+F1" = "window-focus-last";                        # Предыдущее окно
+        "Mod+H" = "window-focus-left";                               # Фокус влево
+        "Mod+J" = "window-focus-down";                               # Фокус вниз
+        "Mod+K" = "window-focus-up";                                 # Фокус вверх
+        "Mod+L" = "window-focus-right";                              # Фокус вправо
+        "Mod+Left" = "window-focus-left";
+        "Mod+Down" = "window-focus-down";
+        "Mod+Up" = "window-focus-up";
+        "Mod+Right" = "window-focus-right";
 
         # ==========================================
         # 📐 ПЕРЕМЕЩЕНИЕ И РАЗМЕРЫ ОКОН
         # ==========================================
-        "Mod+Shift+H" = "column-move-left";                          # Переместить колонку влево
-        "Mod+Shift+L" = "column-move-right";                         # Переместить колонку вправо
-        "Mod+Shift+Up" = "window-move-up";                           # Переместить окно вверх в колонке
-        "Mod+Shift+Down" = "window-move-down";                       # Переместить окно вниз в колонке
-        "Mod+Comma" = "window-consume-left";                         # Поглотить левое окно в колонку
-        "Mod+Period" = "window-consume-right";                       # Поглотить правое окно в колонку
-        "Mod+R" = "window-cycle-primary-extent";                     # Циклически менять ширину колонки
-        "Mod+Shift+R" = "window-cycle-primary-extent-back";          # Циклически менять ширину колонки (назад)
-        "Mod+F" = "window-toggle-fullscreen";                        # Переключить полноэкранный режим
+        "Mod+Shift+H" = "column-move-left";                          # Колонку влево
+        "Mod+Shift+L" = "column-move-right";                         # Колонку вправо
+        "Mod+Shift+Up" = "window-move-up";                           # Окно вверх
+        "Mod+Shift+Down" = "window-move-down";                       # Окно вниз
+        "Mod+Comma" = "window-consume-left";                         # Поглотить слева
+        "Mod+Period" = "window-consume-right";                       # Поглотить справа
+        "Mod+R" = "window-cycle-primary-extent";                     # Ширина колонки
+        "Mod+Shift+R" = "window-cycle-primary-extent-back";          # Ширина колонки (назад)
+        "Mod+F" = "window-toggle-fullscreen";                        # Полный экран
 
         # ==========================================
         # 📑 УПРАВЛЕНИЕ ОКНАМИ И ВКЛАДКАМИ
         # ==========================================
-        "Mod+Q" = "window-close";                                    # Закрыть активное окно
-        "Mod+Shift+Q" = { action = "window-kill"; repeat = false; }; # Убить процесс окна (SIGKILL)
-        "Mod+T" = "window-toggle-floating";                          # Сделать окно плавающим / вернуть в тайлинг
-        "Mod+P" = "window-toggle-pinned";                            # Закрепить окно (pin) поверх других
-        "Mod+W" = "column-toggle-tabbed";                            # Переключить вкладки для колонки
-        "Mod+O" = "overview-toggle";                                 # Открыть/закрыть обзор всех окон
+        "Mod+Q" = "window-close";                                    # Закрыть окно
+        "Mod+Shift+Q" = { action = "window-kill"; repeat = false; }; # Убить процесс
+        "Mod+T" = "window-toggle-floating";                          # Плавающее окно
+        "Mod+P" = "window-toggle-pinned";                            # Закрепить окно
+        "Mod+W" = "column-toggle-tabbed";                            # Вкладки в колонке
+        "Mod+O" = "overview-toggle";                                 # Обзор всех окон
 
         # ==========================================
         # 🖥️ РАБОЧИЕ СТОЛЫ (WORKSPACES)
         # ==========================================
-        "Mod+1" = "workspace-switch:1";                              # Переключиться на рабочий стол 1
-        "Mod+2" = "workspace-switch:2";                              # Переключиться на рабочий стол 2
-        "Mod+3" = "workspace-switch:3";                              # ... и так далее до 9
-        "Mod+4" = "workspace-switch:4";
-        "Mod+5" = "workspace-switch:5";
-        "Mod+6" = "workspace-switch:6";
-        "Mod+7" = "workspace-switch:7";
-        "Mod+8" = "workspace-switch:8";
-        "Mod+9" = "workspace-switch:9";
+        # Аргументы (номера) отделяются ПРОБЕЛОМ, а не двоеточием.
+        "Mod+1" = "workspace-switch 1";
+        "Mod+2" = "workspace-switch 2";
+        "Mod+3" = "workspace-switch 3";
+        "Mod+4" = "workspace-switch 4";
+        "Mod+5" = "workspace-switch 5";
+        "Mod+6" = "workspace-switch 6";
+        "Mod+7" = "workspace-switch 7";
+        "Mod+8" = "workspace-switch 8";
+        "Mod+9" = "workspace-switch 9";
 
-        "Mod+Shift+1" = "workspace-move-and-follow:1";               # Переместить окно на рабочий стол 1 и перейти
-        "Mod+Shift+2" = "workspace-move-and-follow:2";               # ... и так далее до 9
-        "Mod+Shift+3" = "workspace-move-and-follow:3";
-        "Mod+Shift+4" = "workspace-move-and-follow:4";
-        "Mod+Shift+5" = "workspace-move-and-follow:5";
-        "Mod+Shift+6" = "workspace-move-and-follow:6";
-        "Mod+Shift+7" = "workspace-move-and-follow:7";
-        "Mod+Shift+8" = "workspace-move-and-follow:8";
-        "Mod+Shift+9" = "workspace-move-and-follow:9";
+        # Перемещение окна на рабочий стол (без автоматического перехода)
+        "Mod+Shift+1" = "window-move-to-workspace 1";
+        "Mod+Shift+2" = "window-move-to-workspace 2";
+        "Mod+Shift+3" = "window-move-to-workspace 3";
+        "Mod+Shift+4" = "window-move-to-workspace 4";
+        "Mod+Shift+5" = "window-move-to-workspace 5";
+        "Mod+Shift+6" = "window-move-to-workspace 6";
+        "Mod+Shift+7" = "window-move-to-workspace 7";
+        "Mod+Shift+8" = "window-move-to-workspace 8";
+        "Mod+Shift+9" = "window-move-to-workspace 9";
 
         # ==========================================
         # 🖱️ УПРАВЛЕНИЕ МЫШЬЮ
         # ==========================================
-        "Mod+MouseMiddle" = "layout-scroll-drag";                    # Прокрутка макета зажатой средней кнопкой мыши
-        "Mod+WheelUp" = "window-focus-left";                         # Фокус на окно слева (колесо мыши)
-        "Mod+WheelDown" = "window-focus-right";                      # Фокус на окно справа (колесо мыши)
+        "Mod+MouseMiddle" = "layout-scroll-drag";                    # Прокрутка макета
+        "Mod+WheelUp" = "window-focus-left";                         # Фокус влево (колесо)
+        "Mod+WheelDown" = "window-focus-right";                      # Фокус вправо (колесо)
 
         # ==========================================
-        # 🔊 МУЛЬТИМЕДИА И ЯРКОСТЬ (ЧЕРЕЗ NOCTALIA)
+        # 🔊 МУЛЬТИМЕДИА И ЯРКОСТЬ (NOCTALIA)
         # ==========================================
-        "XF86AudioRaiseVolume" = { action = "spawn:noctalia msg volume-up"; allow_when_locked = true; };   # Громкость +
-        "XF86AudioLowerVolume" = { action = "spawn:noctalia msg volume-down"; allow_when_locked = true; }; # Громкость -
-        "XF86AudioMute" = { action = "spawn:noctalia msg volume-mute"; allow_when_locked = true; repeat = false; }; # Без звука
-        "XF86AudioPlay" = { action = "spawn:noctalia msg media toggle"; allow_when_locked = true; repeat = false; }; # Воспроизведение/Пауза
-        "XF86AudioNext" = { action = "spawn:noctalia msg media next"; allow_when_locked = true; };        # Следующий трек
-        "XF86AudioPrev" = { action = "spawn:noctalia msg media previous"; allow_when_locked = true; };    # Предыдущий трек
-        "XF86MonBrightnessUp" = { action = "spawn:noctalia msg brightness-up"; allow_when_locked = true; };   # Яркость +
-        "XF86MonBrightnessDown" = { action = "spawn:noctalia msg brightness-down"; allow_when_locked = true; }; # Яркость -
+        # Для вызова IPC-команд Noctalia используем spawn с пробелами.
+        "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up"; allow_when_locked = true; };
+        "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down"; allow_when_locked = true; };
+        "XF86AudioMute" = { action = "spawn noctalia msg volume-mute"; allow_when_locked = true; repeat = false; };
+        "XF86AudioPlay" = { action = "spawn noctalia msg media toggle"; allow_when_locked = true; repeat = false; };
+        "XF86AudioNext" = { action = "spawn noctalia msg media next"; allow_when_locked = true; };
+        "XF86AudioPrev" = { action = "spawn noctalia msg media previous"; allow_when_locked = true; };
+        "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up"; allow_when_locked = true; };
+        "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down"; allow_when_locked = true; };
       };
     };
   };
