@@ -1,4 +1,4 @@
-{ pkgs, user, inputs, ... }:
+{ pkgs, user, inputs,config, ... }:
 {
   imports = [ inputs.agenix.nixosModules.default ];
 
