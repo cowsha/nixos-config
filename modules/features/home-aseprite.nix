@@ -5,7 +5,7 @@ let
   aseprite-95-repo = pkgs.fetchFromGitHub {
     owner = "thkwznk";
     repo = "aseprite-themes";
-    rev = "main";
+    rev = "refs/heads/main";
     sparseCheckout = [ "Aseprite 95" ];
     sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
   };
