@@ -87,24 +87,26 @@
   
   age.identityPaths = [ "/etc/age/identity.key" ];
 
-age.secrets = {
-  user_password = {
-    file = ./secrets/user_password.age;
-    neededForUsers = true;
+  age.secrets = {
+    user_password = {
+      file = ./secrets/user_password.age;
+      owner = user;
+    };
+    github_token = {
+      file = ./secrets/github_token.age;
+      owner = user;
+      mode = "0400";
+    };
+    nix_tokens = {
+      file = ./secrets/nix_tokens.age;
+      mode = "0400";
+    };
   };
-  github_token = {
-    file = ./secrets/github_token.age;
-    owner = user;
-    mode = "0400";
-  };
-  nix_tokens = {
-    file = ./secrets/nix_tokens.age;
-    path = "/etc/nix/access-tokens.conf";
-    mode = "0400";
-  };
-};
 
-nix.extraOptions = "!include /etc/nix/access-tokens.conf";
+  # Подключаем токен Nix динамически, через путь, который создает agenix
+  nix.extraOptions = ''
+    !include ${config.age.secrets.nix_tokens.path}
+  '';
 
   # 6. Настройка пользователя
   users.mutableUsers = false;
