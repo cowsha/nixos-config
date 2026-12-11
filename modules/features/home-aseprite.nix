@@ -1,11 +1,13 @@
 # modules/features/home-aseprite.nix
 { pkgs, ... }:
 let
-  # 1. Тема Windows 95 (релизный .aseprite-extension)
-  win95-theme = pkgs.fetchurl {
-    url = "https://github.com/increpare/aseprite-win95-theme/releases/latest/download/windows-95.aseprite-extension";
-    # Хеш будет известен после первой попытки сборки. Вставьте его сюда.
-    sha256 = "sha256-1b5EQDGsrqGf70G8y21Jg6VMR65bl+ER1nnn2VlSGxA=";
+  # 1. Тема Aseprite 95
+  aseprite-themes-repo = pkgs.fetchFromGitHub {
+    owner = "thkwznk";
+    repo = "aseprite-themes";
+    rev = "main";
+    sparseCheckout = [ "Aseprite 95" ];
+    sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
   };
 
   # 2. Плагин TheMoldsmalPlugin (файл .aseprite-extension в репозитории)
