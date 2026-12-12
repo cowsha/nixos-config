@@ -27,14 +27,15 @@ in
         # ==========================================
         # 🚀 ЗАПУСК И СИСТЕМНЫЕ ДЕЙСТВИЯ
         # ==========================================
-        "Mod+R" = "spawn noctalia msg panel-toggle launcher";        # Лаунчер Noctalia
-        "Mod+V" = "spawn noctalia msg panel-toggle clipboard";       # Буффер обмена
-        "Mod+T" = "spawn kitty";                                     # Терминал Kitty
-        "Mod+E" = "spawn thunar";                                    # Файловый менеджер
-
-        "Mod+Escape" = "session-quit";                               # Выход (с подтверждением)
-        "Mod+Shift+Escape" = "session-quit skip-confirmation";       # Выход (без подтверждения)
-        "Mod+Shift+Slash" = "cheatsheet-toggle";                     # Шпаргалка
+        "Mod+R" = { action = "spawn noctalia msg panel-toggle launcher"; repeat = false; };        # Лаунчер Noctalia
+        "Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard"; repeat = false; };       # Буффер обмена
+        "Mod+N" = { action = "spawn noctalia msg panel-toggle notifications"; repeat = false; };
+        "Mod+T" = { action = "spawn kitty"; repeat = false; };                                     # Терминал Kitty
+        "Mod+E" = { action = "spawn thunar"; repeat = false; };                                    # Файловый менеджер
+        "Mod+L" = { action = "spawn noctalia msg session lock"; repeat = false; };                 # Заблокировать экран
+        "Mod+Escape" = { action = "session-quit"; repeat = false; };                               # Выход (с подтверждением)
+        "Mod+Shift+Escape" = { action = "session-quit skip-confirmation"; repeat = false; };       # Выход (без подтверждения)
+        "Mod+Shift+Slash" = { action = "cheatsheet-toggle"; repeat = false; };                     # Шпаргалка
 
         # ==========================================
         # 📸 СКРИНШОТЫ
@@ -46,15 +47,11 @@ in
         # 🪟 ФОКУС ОКОН (НАВИГАЦИЯ)
         # ==========================================
         "Mod+F1" = "window-focus-next";                              # Следующее окно
-        "Mod+Shift+F1" = "window-focus-last";                        # Предыдущее окно
-        "Mod+H" = "window-focus-left";                               # Фокус влево
-        "Mod+J" = "window-focus-down";                               # Фокус вниз
-        "Mod+K" = "window-focus-up";                                 # Фокус вверх
-        "Mod+L" = "window-focus-right";                              # Фокус вправо
+        "Mod+Shift+F1" = "window-focus-last";                        # Предыдущее окно               
         "Mod+Left" = "window-focus-left";
         "Mod+Down" = "window-focus-down";
         "Mod+Up" = "window-focus-up";
-        "Mod+Right" = "window-focus-right";
+        "Mod+Right" = "window-focus-right";                          # Фокус вправо
 
         # ==========================================
         # 📐 ПЕРЕМЕЩЕНИЕ И РАЗМЕРЫ ОКОН
@@ -67,16 +64,16 @@ in
         "Mod+Period" = "window-consume-right";                       # Поглотить справа
         "Mod+Ctrl+R" = "window-cycle-primary-extent";                # Ширина колонки (Перенесено с Mod+R)
         "Mod+Shift+R" = "window-cycle-primary-extent-back";          # Ширина колонки (назад)
-        "Mod+F" = "window-toggle-fullscreen";                        # Полный экран
+        "Mod+F" = { action = "window-toggle-fullscreen"; repeat = false; };                        # Полный экран
 
         # ==========================================
         # 📑 УПРАВЛЕНИЕ ОКНАМИ И ВКЛАДКАМИ
         # ==========================================
-        "Mod+Q" = "window-close";                                    # Закрыть окно
-        "Mod+Shift+Q" = { action = "window-kill"; repeat = false; }; # Убить процесс
-        "Mod+P" = "window-toggle-pinned";                            # Закрепить\открепить окно
-        "Mod+W" = "column-toggle-tabbed";                            # Вкладки в колонке
-        "Mod+Tab" = "overview-toggle";                               # Обзор всех окон
+        "Mod+Q" = { action = "window-close"; repeat = false; };                                    # Закрыть окно
+        "Mod+Shift+Q" = { action = "window-kill"; repeat = false; };                               # Убить процесс
+        "Mod+P" = { action = "window-toggle-pinned"; repeat = false; };                            # Закрепить\открепить окно
+        "Mod+W" = { action = "column-toggle-tabbed"; repeat = false; };                            # Вкладки в колонке
+        "Mod+Tab" = { action = "overview-toggle"; repeat = false; };                               # Обзор всех окон
 
         # ==========================================
         # 🖥️ РАБОЧИЕ СТОЛЫ (WORKSPACES)
@@ -114,9 +111,13 @@ in
         "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up"; allow_when_locked = true; };
         "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down"; allow_when_locked = true; };
         "XF86AudioMute" = { action = "spawn noctalia msg volume-mute"; allow_when_locked = true; repeat = false; };
-        "XF86AudioPlay" = { action = "spawn noctalia msg media toggle"; allow_when_locked = true; repeat = false; };
+        "XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute"; allow_when_locked = true; repeat = false; };
         "XF86AudioNext" = { action = "spawn noctalia msg media next"; allow_when_locked = true; };
         "XF86AudioPrev" = { action = "spawn noctalia msg media previous"; allow_when_locked = true; };
+        "XF86AudioPlay" = { action = "spawn noctalia msg media toggle"; allow_when_locked = true; repeat = false; };
+        "XF86AudioPause" = { action = "spawn noctalia msg media toggle"; allow_when_locked = true; repeat = false; };
+        "Ctrl+XF86AudioRaiseVolume" = { action = "spawn noctalia msg media next"; allow_when_locked = true; };
+        "Ctrl+XF86AudioLowerVolume" = { action = "spawn noctalia msg media previous"; allow_when_locked = true; };
         "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up"; allow_when_locked = true; };
         "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down"; allow_when_locked = true; };
       };

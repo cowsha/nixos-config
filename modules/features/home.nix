@@ -6,12 +6,19 @@ in
   imports = [
     ./home-aseprite.nix
     ./home-umbriel.nix 
+    ./home-concord.nix
     inputs.noctalia.homeModules.default
   ];
 
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "26.11";
+  
+  home.packages = with pkgs; [ gruvbox-plus-icons ];
+
+  dconf.settings."org/gnome/desktop/interface" = {
+    icon-theme = "Gruvbox-Plus-Dark";
+  };
 
   # Переменные окружения и пакеты
   home.sessionVariables = {
