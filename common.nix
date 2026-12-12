@@ -108,7 +108,6 @@
     user_password = {
       file = ./secrets/user_password.age;
       owner = user;
-      neededForUsers = true;
     };
     github_token = {
       file = ./secrets/github_token.age;
