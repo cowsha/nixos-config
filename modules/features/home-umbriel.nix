@@ -1,5 +1,34 @@
 # modules/features/home-umbriel.nix
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
+let
+  screenshotArea = pkgs.writeShellScript "screenshot-area" ''
+    geom="$(${pkgs.slurp}/bin/slurp)" || exit 0
+    ${pkgs.grim}/bin/grim -g "$geom" - | ${pkgs.wl-clipboard}/bin/wl-copy
+  '';
+
+  screenshotFull = pkgs.writeShellScript "screenshot-full" ''
+    ${pkgs.grim}/bin/grim - | ${pkgs.wl-clipboard}/bin/wl-copy
+  '';
+
+  cycleFloatPin = pkgs.writeShellScript "umbriel-cycle-float-pin" ''
+    win="$(umbriel focused-window --json 2>/dev/null)" || exit 0
+
+    is_floating="$(printf '%s' "$win" | ${pkgs.jq}/bin/jq -r '.floating // false')"
+    is_pinned="$(printf '%s' "$win" | ${pkgs.jq}/bin/jq -r '.pinned // false')"
+
+    if [ "$is_pinned" = "true" ]; then
+      # Было закреплённым -> снимаем закрепление и возвращаем в тайлинг
+      umbriel msg window-toggle-pinned
+      umbriel msg window-toggle-floating
+    elif [ "$is_floating" = "true" ]; then
+      # Было просто плавающим -> закрепляем поверх воркспейсов
+      umbriel msg window-toggle-pinned
+    else
+      # Было тайловым -> делаем плавающим
+      umbriel msg window-toggle-floating
+    fi
+  '';
+in
 {
   # Импортируем пользовательский модуль Umbriel для Home Manager
   imports = [ inputs.umbriel.homeModules.default ];
@@ -18,10 +47,19 @@
         # 🚀 ЗАПУСК И СИСТЕМНЫЕ ДЕЙСТВИЯ
         # ==========================================
         "Mod+R" = "spawn noctalia msg panel-toggle launcher";        # Лаунчер Noctalia
-        "Mod+Return" = "spawn kitty";                                # Терминал Kitty
+        "Mod+V" = "spawn noctalia msg panel-toggle clipboard";       # Буффер обмена
+        "Mod+T" = "spawn kitty";                                     # Терминал Kitty
+        "Mod+E" = "spawn thunar";                                    # Файловый менеджер
+
         "Mod+Escape" = "session-quit";                               # Выход (с подтверждением)
         "Mod+Shift+Escape" = "session-quit skip-confirmation";       # Выход (без подтверждения)
         "Mod+Shift+Slash" = "cheatsheet-toggle";                     # Шпаргалка
+
+        # ==========================================
+        # 📸 СКРИНШОТЫ
+        # ==========================================
+        "Print" = { action = "spawn ${screenshotArea}"; repeat = false; };       # Область в буфер
+        "Shift+Print" = { action = "spawn ${screenshotFull}"; repeat = false; }; # Весь экран в буфер
 
         # ==========================================
         # 🪟 ФОКУС ОКОН (НАВИГАЦИЯ)
@@ -55,10 +93,9 @@
         # ==========================================
         "Mod+Q" = "window-close";                                    # Закрыть окно
         "Mod+Shift+Q" = { action = "window-kill"; repeat = false; }; # Убить процесс
-        "Mod+T" = "window-toggle-floating";                          # Плавающее окно
-        "Mod+P" = "window-toggle-pinned";                            # Закрепить окно
+        "Mod+P" = "spawn ${cycleFloatPin}";                          № Закрепить\открепить окно
         "Mod+W" = "column-toggle-tabbed";                            # Вкладки в колонке
-        "Mod+O" = "overview-toggle";                                 # Обзор всех окон
+        "Mod+Tab" = "overview-toggle";                                 # Обзор всех окон
 
         # ==========================================
         # 🖥️ РАБОЧИЕ СТОЛЫ (WORKSPACES)

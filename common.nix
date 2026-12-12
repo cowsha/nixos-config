@@ -39,6 +39,10 @@
     ffmpegthumbnailer
     poppler
     libgsf
+    # Скриншоты и буфер обмена для Wayland
+    grim
+    slurp
+    wl-clipboard
   ];
 
   programs.thunar = {
