@@ -9,25 +9,6 @@ let
   screenshotFull = pkgs.writeShellScript "screenshot-full" ''
     ${pkgs.grim}/bin/grim - | ${pkgs.wl-clipboard}/bin/wl-copy
   '';
-
-  cycleFloatPin = pkgs.writeShellScript "umbriel-cycle-float-pin" ''
-    win="$(umbriel focused-window --json 2>/dev/null)" || exit 0
-
-    is_floating="$(printf '%s' "$win" | ${pkgs.jq}/bin/jq -r '.floating // false')"
-    is_pinned="$(printf '%s' "$win" | ${pkgs.jq}/bin/jq -r '.pinned // false')"
-
-    if [ "$is_pinned" = "true" ]; then
-      # Было закреплённым -> снимаем закрепление и возвращаем в тайлинг
-      umbriel msg window-toggle-pinned
-      umbriel msg window-toggle-floating
-    elif [ "$is_floating" = "true" ]; then
-      # Было просто плавающим -> закрепляем поверх воркспейсов
-      umbriel msg window-toggle-pinned
-    else
-      # Было тайловым -> делаем плавающим
-      umbriel msg window-toggle-floating
-    fi
-  '';
 in
 {
   # Импортируем пользовательский модуль Umbriel для Home Manager
