@@ -95,7 +95,7 @@ in
         "Mod+Shift+Q" = { action = "window-kill"; repeat = false; }; # Убить процесс
         "Mod+P" = "window-toggle-pinned";                            # Закрепить\открепить окно
         "Mod+W" = "column-toggle-tabbed";                            # Вкладки в колонке
-        "Mod+Tab" = "overview-toggle";                                 # Обзор всех окон
+        "Mod+Tab" = "overview-toggle";                               # Обзор всех окон
 
         # ==========================================
         # 🖥️ РАБОЧИЕ СТОЛЫ (WORKSPACES)
