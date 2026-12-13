@@ -7,6 +7,7 @@ in
     ./home-aseprite.nix
     ./home-umbriel.nix 
     ./home-concord.nix
+    ./home-games.nix
     inputs.noctalia.homeModules.default
   ];
 
